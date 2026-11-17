@@ -44,7 +44,7 @@ def env_secret(name, secret, key=None):
 def generated(config, image):
     if "REQUIRED" in json.dumps(config):
         raise ValueError("operator placeholders remain")
-    if config.get("schema") != "unified-memory-deployment-input/v1" or config.get("qdrantVersion") not in {"1.19.0", "1.19.2"}:
+    if config.get("schema") != "unified-memory-deployment-input/v1" or config.get("qdrantVersion") not in {"1.19.0", "1.19.2", "1.20.2"}:
         raise ValueError("reviewed deployment and Qdrant versions required")
     if type(config.get("minimumBackupFreeBytes")) is not int or config["minimumBackupFreeBytes"] <= 0:
         raise ValueError("measured backup scratch floor required")

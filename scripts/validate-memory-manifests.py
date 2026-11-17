@@ -30,7 +30,7 @@ SIZE_RE = re.compile(r"^[1-9][0-9]*(Ki|Mi|Gi|Ti|Pi|Ei)$")
 COLLECTION_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,127}$")
 QDRANT_IMAGE = (
     "ghcr.io/qdrant/qdrant/qdrant@"
-    "sha256:5b75894e3d9c47ef23c16bb5c23c7e03a3aa904be7e217637413420bc51c25b6"
+    "sha256:51ba04282d5c43568bd0ba8cd85212e603dea473bf56df76fe01cff4d33f511e"
 )
 
 

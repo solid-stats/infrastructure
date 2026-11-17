@@ -63,7 +63,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: qdrant
-          image: ghcr.io/qdrant/qdrant/qdrant@sha256:5b75894e3d9c47ef23c16bb5c23c7e03a3aa904be7e217637413420bc51c25b6
+          image: ghcr.io/qdrant/qdrant/qdrant@sha256:51ba04282d5c43568bd0ba8cd85212e603dea473bf56df76fe01cff4d33f511e
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

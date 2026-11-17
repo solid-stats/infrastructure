@@ -1,11 +1,13 @@
 # Unified personal/global memory on shared Qdrant
 
-The runtime uses one full MemPalace 3.11.0 process, one embeddinggemma model,
+The runtime uses one full MemPalace 3.12.0 process, one embeddinggemma model,
 namespace `unified-memory`, its own PVC and ServiceAccounts, and the existing
-private Qdrant 1.19.2 service in `solidstats-memory`. The user approved this
-process-sharing boundary. SolidStats collections, aliases, local state and
-Qdrant credentials remain separate; its client contract is unchanged. The user
-explicitly approved reusing the existing S3 credential for backups under
+private Qdrant 1.20.2 service in `solidstats-memory`. The Qdrant rollout passed
+with active collection payload, vector, configuration, and alias parity across
+all three aliases. The user approved this process-sharing boundary. SolidStats
+collections, aliases, local state and Qdrant credentials remain separate; its
+client contract is unchanged. The user explicitly approved reusing the existing
+S3 credential for backups under
 `backups/unified-memory/`; that credential can access both backup scopes.
 Prefix separation is not S3 credential isolation. VocalClub is outside this
 deployment. Source changes alone do not prove deployment acceptance.
@@ -31,16 +33,17 @@ URL is fixed to `http://qdrant.solidstats-memory.svc:6333`. The source example
 is not deployable until its `REQUIRED` marker is replaced.
 
 Use the inspected runtime image, explicitly pinned at invocation. The current
-operator-built image contains MemPalace 3.11.0 and the exact inherited offline
-embedding cache. Set `mempalaceImagePullPolicy` to `Never` in the private input
-for this local OCI reference and complete the preparation below. The optional
-field accepts only `IfNotPresent` or `Never`; omitting it defaults to
-`IfNotPresent` for a registry-pullable official image. The same setting applies
-to the runtime, init and backup containers:
+operator-built OCI image contains MemPalace 3.12.0 and the preserved offline
+embedding cache. It is supplied through the operational archive and is not a
+Docker Hub-published image. Set `mempalaceImagePullPolicy` to `Never` in the
+private input for this local OCI reference. The optional field accepts only
+`IfNotPresent` or `Never`; omitting it defaults to `IfNotPresent` for a
+registry-pullable official image. The same setting applies to the runtime,
+init and backup containers:
 
 <!-- markdownlint-disable MD013 -->
 ```sh
-python3 scripts/render-unified-memory.py --inputs /root/memory-operator/inputs.json --image docker.io/library/unified-mempalace@sha256:de3f4f4498c722230e4a45026338b23ab86912bf9e8676fa2b01ee608e53fe71 --output /root/memory-operator/rendered --admin-key-file /root/memory-operator/admin.key --http-token-file /root/memory-operator/http-token --s3-file /root/memory-operator/s3.json
+python3 scripts/render-unified-memory.py --inputs /root/memory-operator/inputs.json --image docker.io/library/unified-mempalace@sha256:d39782126f58cf87ced4d38f7d0d31d67b92861d1b1da3e6a43f87efd6d39946 --output /root/memory-operator/rendered --admin-key-file /root/memory-operator/admin.key --http-token-file /root/memory-operator/http-token --s3-file /root/memory-operator/s3.json
 ```
 <!-- markdownlint-enable MD013 -->
 
@@ -72,28 +75,67 @@ for sibling tunnel files.
 
 ## Runtime upgrade and model preservation
 
-The reviewed upgrade is MemPalace 3.11.0 with Qdrant 1.19.2, whose pinned image
-is recorded in `k8s/memory/10-qdrant.yaml`. The renderer also accepts Qdrant
-1.19.0 for reviewed rollback inputs; historical 1.19.0 records remain historical.
-Release provenance is the [MemPalace package](https://pypi.org/project/mempalace/3.11.0/)
-and [Qdrant release](https://github.com/qdrant/qdrant/releases/tag/v1.19.2)
-(accessed 2026-10-17).
+As of 2026-11-17, the live service runs Qdrant 1.20.2. The rollout passed with
+active collection payload, vector, configuration, and alias parity across all
+three aliases. The renderer retains 1.19.0 and 1.19.2 for historical
+compatibility and isolated recovery tests. Never attach an older Qdrant image
+to upgraded storage; recovery to an older version requires the appropriate
+pre-upgrade data. See the [Qdrant downgrade guidance](https://qdrant.tech/documentation/faq/)
+(accessed 2026-11-17). Release provenance is the
+[MemPalace 3.12.0 package](https://pypi.org/project/mempalace/3.12.0/) and
+[Qdrant 1.20.2 release](https://github.com/qdrant/qdrant/releases/tag/v1.20.2)
+(accessed 2026-11-17). On 2026-11-17, the official registry returned manifest
+digest `sha256:51ba04282d5c43568bd0ba8cd85212e603dea473bf56df76fe01cff4d33f511e`
+for this command:
 
-The deployed MemPalace image was built from the exact existing personal 3.5.0
-base and the official 3.11.0 wheel, installed with `--no-deps`; dependency checks
-passed without network access. Wheel SHA256:
-`43e4c690e339b66e86a3177fe4eea15da3d9541ecbd58e671431c1e13dc1bf0c`.
-This is an operator-retained local image, not a published Docker Hub artifact.
-The official 3.11.0 GHCR index digest is
+```sh
+docker buildx imagetools inspect ghcr.io/qdrant/qdrant/qdrant:v1.20.2
+```
+
+The current personal image is
+`docker.io/library/unified-mempalace@sha256:d39782126f58cf87ced4d38f7d0d31d67b92861d1b1da3e6a43f87efd6d39946`.
+It was built from retained 3.11 site-packages and the exact offline cache on
+`python:3.12.16-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df`.
+Six official wheels were checked against PyPI JSON hashes, downloaded, and
+installed offline with `--require-hashes --no-deps`; `pip check` passed. The
+MemPalace 3.12.0 wheel SHA256 is
+`3832534f377f3a81a324f741f90bf3c1ec277d49404608257cde1b5b0d52626f`. This
+operator-supplied OCI image is not a Docker Hub-published artifact. All 13
+image-cache and 7 PVC-cache files retained their SHA256 values, and the EG1 q8
+model revision remains unchanged. No re-embedding was performed.
+
+The previous 3.11.0 image build is historical: it used the existing personal
+3.5.0 base and the official 3.11.0 wheel installed with `--no-deps`; dependency
+checks passed without network access. Its wheel SHA256 was
+`43e4c690e339b66e86a3177fe4eea15da3d9541ecbd58e671431c1e13dc1bf0c`. The
+official 3.11.0 GHCR index digest was
 `feee4ba49a76b94e897efef4b3b12450b1199e14b40262676e027ef9555afc22`
 and its amd64 manifest digest is
 `c8744e3c310f08394f29b0807eb291f0728c007a18bf4f1f404bcf2c4c5e14e9`;
-neither identifies the locally built image or proves cache compatibility.
+neither identifies the prior operator-built image or proves cache compatibility.
 
-Before applying generated resources, the operator must import the retained OCI
+As of 2026-11-17, the live Python runtime is 3.12.16 with ONNX Runtime 1.32.0,
+OpenSSL 3.0.22, pip 26.3, certifi 2026.10.23, urllib3 2.8.0, and
+pydantic-settings 2.16.3.
+The other 75 Python distributions were unchanged. The offline 384-dimensional
+embedding and startup CRUD probe passed; search, KG, and tunnel reads passed.
+Both post-upgrade backups and isolated cold restores completed: exact
+payload/vector/configuration and local-state parity passed independently for
+personal memory and the active SolidStats source, with unchanged active aliases.
+Disposable restored collections and state were removed. Host reboot recovery
+passed on Ubuntu 24.04.5 and kernel 6.8.0-149: all 25 active Kubernetes Pods
+returned Ready, SolidStats2 readiness returned HTTP 200, and all four PM2
+processes returned online. Personal MCP CRUD and both memory clients read/search
+passed after reboot. VocalClub containers recovered healthy without an image
+change. Bot verification covered its process and connection, not message delivery.
+SolidStats MemPalace stays on 3.11.0. Evidence is retained under logical artifact
+`personal-memory-maintenance-20261117-01a1e794`; its private VPS locator is
+`~/.local/state/solidstats/maintenance-20261117/ARTIFACTS.locator.json`.
+
+For recovery or replacement nodes, the operator must import the retained OCI
 archive into the target node's Kubernetes image store, verify its exact digest,
 and review all serving, init and backup container settings. This local image
-requires `imagePullPolicy: Never` and explicit `HOME=/data` so inherited official
+requires `imagePullPolicy: Never` and explicit `HOME=/data` so inherited
 configuration paths remain usable. The renderer sets `HOME=/data` for runtime,
 init and backup containers and uses the selected policy for all three. Confirm
 both in the final manifests and prove the preload separately. Kubernetes
@@ -112,7 +154,7 @@ as part of this upgrade. EG1, EG2 and Harrier 270M comparisons belong to a later
 isolated benchmark; no benchmark result or model-selection conclusion is
 established here.
 
-MemPalace 3.11.0 compatibility checks must accept `closets_deleted` in deletion
+MemPalace 3.12.0 compatibility checks must accept `closets_deleted` in deletion
 results and the current tunnel-list response shape. With Qdrant, status can
 report SQLite as unchecked with false/null values; perform separate SQLite
 integrity and table checks rather than interpreting that field as verification.
@@ -362,7 +404,8 @@ python3 scripts/validate-memory-manifests.py --allow-operator-placeholders
 python3 scripts/validate-memory-nginx.py --allow-operator-placeholders
 ```
 
-For real local Qdrant proof set `UNIFIED_QDRANT_BINARY` to the verified local
-1.19.2 binary before running the unified suite. A missing binary explicitly
-skips those two cases; a skip is not authorization or snapshot proof. Tests use
-only synthetic local data and no production credentials or network services.
+For real local Qdrant proof, set `UNIFIED_QDRANT_BINARY` to the verified local
+1.20.2 binary before running the unified suite. The suite also accepts historical
+1.19.0 and 1.19.2 binaries. A missing binary explicitly skips those cases; a
+skip is not authorization or snapshot proof. Tests use only synthetic local
+data and no production credentials or network services.

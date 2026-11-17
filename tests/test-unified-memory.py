@@ -262,10 +262,10 @@ class ManifestTests(unittest.TestCase):
         self.config["probeWing"] = "technical-operations"
 
     def test_only_reviewed_qdrant_versions_are_rendered(self):
-        for version in ("1.19.0", "1.19.2"):
+        for version in ("1.19.0", "1.19.2", "1.20.2"):
             with self.subTest(version=version):
                 renderer.generated({**self.config, "qdrantVersion": version}, IMAGE)
-        for version in ("1.19.1", "1.20.0", "latest", None):
+        for version in ("1.19.1", "1.20.0", "1.20.1", "latest", None):
             with self.subTest(version=version), self.assertRaises(ValueError):
                 renderer.generated({**self.config, "qdrantVersion": version}, IMAGE)
 
@@ -352,8 +352,8 @@ class NativeAuthorizationTests(unittest.TestCase):
         import time
         executable = os.environ["UNIFIED_QDRANT_BINARY"]
         version = subprocess.run([executable, "--version"], capture_output=True, text=True, timeout=10)
-        if version.returncode or version.stdout.strip() not in {"qdrant 1.19.0", "qdrant 1.19.2"}:
-            raise RuntimeError("reviewed Qdrant 1.19.0 or 1.19.2 required")
+        if version.returncode or version.stdout.strip() not in {"qdrant 1.19.0", "qdrant 1.19.2", "qdrant 1.20.2"}:
+            raise RuntimeError("reviewed Qdrant 1.19.0, 1.19.2, or 1.20.2 required")
         cls.temporary = tempfile.TemporaryDirectory(prefix="uq-")
         cls.root = Path(cls.temporary.name)
         with socket.socket() as listener:
