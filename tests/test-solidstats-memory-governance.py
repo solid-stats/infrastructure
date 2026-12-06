@@ -32,6 +32,8 @@ TOOL_NAMES = {
     "mempalace_list_rooms",
     "mempalace_search",
     "solidstats_edit_drawer_content",
+    "solidstats_get_drawer_links",
+    "solidstats_change_drawer_link",
 }
 SERVER_ARGS = [
     "--palace", "/data/palace", "--backend", "qdrant", "--transport", "http",
@@ -288,6 +290,40 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(new["content"], new_content)
         self.assertEqual(new["chunk_ids"], old["chunk_ids"])
         self.assertEqual(new["metadata"], old["metadata"])
+
+    def test_links_both_directions(self):
+        created = FIXTURE.tool(
+            "mempalace_add_drawer", wing="devops", room="operations",
+            content="Synthetic non-redundant retained archive relationship for deployment records.",
+        )
+        self.assertTrue(created["success"], created)
+        source = FIXTURE.tool("mempalace_get_drawer", drawer_id=created["drawer_id"])
+        target_id = FIXTURE.archive["drawer_id"]
+        change = FIXTURE.tool(
+            "solidstats_change_drawer_link", source_drawer_id=source["drawer_id"],
+            expected_revision=source["revision"], target_drawer_id=target_id,
+            relation_type="applies_to", action="add",
+            explanation="Confirmed against solid-stats/infrastructure@current:docs/runtime.md.",
+        )
+        self.assertTrue(change.get("success"), "the active writer must create the exact archive link")
+        outgoing = FIXTURE.tool("solidstats_get_drawer_links", drawer_id=source["drawer_id"])
+        incoming = FIXTURE.tool("solidstats_get_drawer_links", drawer_id=target_id)
+        self.assertEqual(len(outgoing["outgoing"]), 1)
+        self.assertEqual(outgoing["outgoing"], incoming["incoming"])
+        self.assertEqual(outgoing["outgoing"][0]["target_drawer_id"], target_id)
+        self.assertEqual(outgoing["outgoing"][0]["relation_type"], "applies_to")
+        archive = FIXTURE.tool("mempalace_get_drawer", drawer_id=target_id)
+        self.assertEqual({key: value for key, value in archive.items() if key != "revision"},
+                         FIXTURE.archive)
+        FIXTURE.docker_restart()
+        self.assertEqual(FIXTURE.tool("solidstats_get_drawer_links", drawer_id=target_id), incoming)
+        retire = FIXTURE.tool(
+            "solidstats_change_drawer_link", source_drawer_id=source["drawer_id"],
+            expected_revision=change["revision"], target_drawer_id=target_id,
+            relation_type="applies_to", action="retire",
+        )
+        self.assertTrue(retire.get("success"), retire)
+        self.assertEqual(FIXTURE.tool("solidstats_get_drawer_links", drawer_id=target_id)["incoming"], [])
 
     def test_invalid_destinations_and_duplicate_prevention(self):
         content = "A synthetic duplicate for the isolated concurrency acceptance."
