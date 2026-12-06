@@ -1,20 +1,21 @@
 ---
-gsd_state_version: 1.0
+gsd_state_version: "1.0"
 milestone: v4.0
 milestone_name: SolidStats Memory Isolation
-current_phase: 21.1
+current_phase: "21.1"
 current_phase_name: curator-update-surface
 status: complete
 stopped_at: Completed 21.1-02-PLAN.md
-last_updated: "2026-08-24T20:32:37.087Z"
-last_activity: 2026-08-25
-last_activity_desc: Phase 21.1 verified complete; Phase 22 remains unstarted
+last_updated: "2026-12-06T06:52:19.844Z"
+last_activity: "2026-12-06 â€” Completed quick task 261206-hbz: Govern SolidStats memory writes and links"
+state_head: 84a4a54eb2cc71c10a3c904d4597c47748be40f6
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 21
   completed_plans: 21
   percent: 80
+last_activity_desc: Phase 21.1 verified complete; Phase 22 remains unstarted
 ---
 
 <!-- markdownlint-disable MD013 MD033 -->
@@ -33,7 +34,7 @@ See: .planning/PROJECT.md (updated 2026-06-11)
 Phase: 21.1 (curator-update-surface) — COMPLETE
 Plan: 2 of 2
 Status: Verified complete
-Last activity: 2026-08-25 — Fresh curator acceptance verified
+Last activity: 2026-12-06 â€” Completed quick task 261206-hbz: Govern SolidStats memory writes and links
 
 **Phase 21 completion evidence:**
 
@@ -305,6 +306,7 @@ Recent decisions affecting current work:
 | 260614-ulu | Remove all WireGuard remnants from the repo (WG fully decommissioned — server+local interfaces, GitHub WG_* secrets, VPS ufw rules all torn down out-of-band). Deleted wg-tunnel-up.sh; reworked bootstrap-edge.sh + validate-edge.py + teardown-edge.sh (6443 private behind the SSH forward under ufw default-deny, no wg0 rule); swept README/AGENTS/6 docs + 5 script comments; renamed docs/wireguard-access.md→k3s-api-access.md. Zero WG refs outside .planning | 2026-06-14 | d7a4858 | [260614-ulu-remove-wireguard-remnants-from-repo-cd-r](./quick/260614-ulu-remove-wireguard-remnants-from-repo-cd-r/) |
 | 260617-024 | Split replays-fetcher into a continuous page-1 **watch Deployment** (52-replays-fetcher-watch.yaml, args watch, node-exec heartbeat liveness) + a nightly full **run-once CronJob** (50-..., 08:00 Europe/Moscow, suspend off); both pinned to the watch-daemon image 9f091bf | 2026-06-17 | 04ed606 | [260617-024-split-replays-fetcher-into-watch-deploym](./quick/260617-024-split-replays-fetcher-into-watch-deploym/) |
 | 6 | Correct stale milestone plan counter in ROADMAP.md | 2026-08-20 | b41619c | — |
+| 261206-hbz | Govern SolidStats memory writes and links | 2026-12-06 | 84a4a54 | [261206-hbz-solidstats-memory-governance-and-drawer-](./quick/261206-hbz-solidstats-memory-governance-and-drawer-/) |
 
 ### Roadmap Evolution
 
