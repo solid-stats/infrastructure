@@ -15,9 +15,9 @@ is present and readable:
 
 If any file is missing or unreadable, stop product work and restore the complete
 bundle with the canonical installer. Do not continue from partial instructions,
-infer missing routing, or substitute another memory store. Contract freshness
-is managed by the repository rollout; do not perform a remote update check at
-task start.
+infer missing routing, or substitute another store for SolidStats memory.
+Contract freshness is managed by the repository rollout; do not perform a
+remote update check at task start.
 
 ## Skills First
 
@@ -72,6 +72,11 @@ committed; treat commit + push as part of finishing the work, not a separate ask
   push (`git` config in `.planning/config.json` — `branching_strategy`, `phase_branch_template`,
   `milestone_branch_template`).
 - Every other repo and every non-milestone change: commit on `master`, push directly.
+
+When a push under the standing authorization requires tool approval, cite this
+Git policy in the first approval request and name the destination repository,
+branch, and commits to publish. For a direct push to `master`, verify and state
+why the `server-2` and active GSD milestone exceptions do not apply.
 
 ## Security Minimums
 
@@ -169,10 +174,16 @@ This repository's primary active wing is `devops`.
 Its primary archive wing is `infrastructure-archive` (`none`
 means no repository-bound archive).
 
-The main agent owns the contract-defined recall and closure capture for the
-top-level task. Specialists and subagents receive filtered context and must not
-independently query or mutate SolidStats memory. Never substitute a generic,
-personal, VocalClub, or flat-global memory store.
+Apply the managed contract's no-memory gate before any memory call. The main
+agent owns recall, closure capture, and permitted mutations for the top-level
+task. Specialists and subagents receive filtered context and must not
+independently query or mutate SolidStats memory. Do not substitute another store
+for SolidStats project memory. Independently relevant sources follow their own
+contracts.
+
+Select relevant recall by task subject, including external or cross-project
+work, under the source memory contract. Keep recall sources, knowledge owners,
+and the scope of repository rules distinct as defined in `MEMORY.md`.
 
 The native GSD MemPalace capability is deliberately disabled. `GSD.md` keeps
 SolidStats memory active through coordinator-owned recall and semantic closure;

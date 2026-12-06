@@ -83,9 +83,9 @@
   },
   "parallelization": true,
   "model_overrides": {
-    "gsd-plan-checker": "gpt-5.6-terra",
-    "gsd-code-reviewer": "gpt-5.6-sol",
-    "gsd-verifier": "gpt-5.6-sol"
+    "gsd-plan-checker": "gpt-6.2-sol",
+    "gsd-code-reviewer": "gpt-6.2-sol",
+    "gsd-verifier": "gpt-6.2-sol"
   },
   "agent_skills": {
     "gsd-phase-researcher": [
@@ -144,18 +144,18 @@
   },
   "effort": {
     "agent_overrides": {
-      "gsd-verifier": "medium",
-      "gsd-executor": "medium",
-      "gsd-planner": "medium",
-      "gsd-plan-checker": "medium",
-      "gsd-code-reviewer": "medium",
+      "gsd-verifier": "high",
+      "gsd-executor": "high",
+      "gsd-planner": "high",
+      "gsd-plan-checker": "high",
+      "gsd-code-reviewer": "high",
       "gsd-security-auditor": "high"
     },
-    "default": "medium",
+    "default": "high",
     "routing_tier_defaults": {
-      "light": "medium",
-      "standard": "medium",
-      "heavy": "medium"
+      "light": "xhigh",
+      "standard": "high",
+      "heavy": "high"
     }
   },
   "graphify": {
