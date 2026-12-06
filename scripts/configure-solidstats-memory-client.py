@@ -36,6 +36,12 @@ PHASE21_TOOLS = (
 )
 ENABLED_TOOLS = PHASE21_TOOLS
 CURATOR_CLIENT_TOOLS = (*PHASE21_TOOLS, "mempalace_update_drawer")
+GOVERNED_CLIENT_TOOLS = (
+    *PHASE21_TOOLS[:-1],
+    "solidstats_edit_drawer_content",
+    "solidstats_get_drawer_links",
+    "solidstats_change_drawer_link",
+)
 FORBIDDEN_TOOL_PARTS = (
     "tunnel",
     "_kg_",
@@ -315,7 +321,7 @@ def _atomic_replace(
 def _section_bounds(raw: bytes) -> tuple[int, int]:
     exact = list(
         re.finditer(
-            rb"(?m)^\[mcp_servers\.solidstats_memory\][ \t]*(?:#.*)?$",
+            rb"(?m)^\[mcp_servers\.solidstats_memory\][ \t]*(?:#[^\r\n]*)?\r?$",
             raw,
         )
     )
@@ -333,7 +339,7 @@ def _parse_basic_string(section: bytes, key: bytes) -> str:
             rb"(?m)^"
             + re.escape(key)
             + rb"[ \t]*=[ \t]*(\"(?:[^\"\\]|\\.)*\")"
-            + rb"[ \t]*(?:#.*)?$",
+            + rb"[ \t]*(?:#[^\r\n]*)?\r?$",
             section,
         )
     )
@@ -381,7 +387,7 @@ def _classify_policy(
         raise PolicyError("target client URL is drifted")
     if _parse_basic_string(section, b"bearer_token_env_var") != token_env:
         raise PolicyError("target client token binding is drifted")
-    enabled = list(re.finditer(rb"(?m)^enabled_tools[ \t]*=[ \t]*(.+)$", section))
+    enabled = list(re.finditer(rb"(?m)^enabled_tools[ \t]*=[ \t]*([^\r\n]+)(?=\r?$)", section))
     disabled = list(re.finditer(rb"(?m)^disabled_tools[ \t]*=", section))
     if disabled or len(enabled) > 1:
         raise PolicyError("target client has a conflicting tool policy")
@@ -441,7 +447,7 @@ def _upgrade_registration_state(raw: bytes) -> None:
 
 
 def _upgrade_policy_match(
-    raw: bytes, *, url: str, token_env: str
+    raw: bytes, *, url: str, token_env: str, governed: bool = False,
 ) -> tuple[str, int, int]:
     """Classify only the exact predecessor and successor policy states."""
     return _classify_policy(
@@ -449,17 +455,17 @@ def _upgrade_policy_match(
         url=url,
         token_env=token_env,
         accepted={
-            PHASE21_TOOLS: "predecessor",
-            CURATOR_CLIENT_TOOLS: "successor",
+            (CURATOR_CLIENT_TOOLS if governed else PHASE21_TOOLS): "predecessor",
+            (GOVERNED_CLIENT_TOOLS if governed else CURATOR_CLIENT_TOOLS): "successor",
         },
     )
 
 
 def _render_upgrade_successor(
-    predecessor: bytes, *, url: str, token_env: str
+    predecessor: bytes, *, url: str, token_env: str, governed: bool = False,
 ) -> bytes:
     state, start, end = _upgrade_policy_match(
-        predecessor, url=url, token_env=token_env
+        predecessor, url=url, token_env=token_env, governed=governed
     )
     if state != "predecessor":
         raise PolicyError("client upgrade prestate is not the exact predecessor")
@@ -467,7 +473,7 @@ def _render_upgrade_successor(
         predecessor,
         start=start,
         end=end,
-        tools=CURATOR_CLIENT_TOOLS,
+        tools=GOVERNED_CLIENT_TOOLS if governed else CURATOR_CLIENT_TOOLS,
         replace=True,
     )
 
@@ -528,11 +534,11 @@ def _require_accepted_states(
 
 
 def _validate_upgrade_state(
-    config: Path, *, url: str, token_env: str, expected: str
+    config: Path, *, url: str, token_env: str, expected: str, governed: bool = False,
 ) -> None:
     raw, _ = _safe_file(config)
     _upgrade_registration_state(raw)
-    state, _, _ = _upgrade_policy_match(raw, url=url, token_env=token_env)
+    state, _, _ = _upgrade_policy_match(raw, url=url, token_env=token_env, governed=governed)
     if state != expected:
         raise PolicyError(f"target client policy is not the exact {expected}")
 
@@ -560,10 +566,11 @@ def _upgrade_transaction(
     url: str,
     token_env: str,
     rollback: bool,
+    governed: bool = False,
 ) -> None:
     current, mode = _safe_file(config)
     _upgrade_registration_state(current)
-    state, _, _ = _upgrade_policy_match(current, url=url, token_env=token_env)
+    state, _, _ = _upgrade_policy_match(current, url=url, token_env=token_env, governed=governed)
     create = state == "predecessor" and not rollback
     if create:
         predecessor = current
@@ -571,12 +578,13 @@ def _upgrade_transaction(
         predecessor, _ = _safe_file(prestate)
         _upgrade_registration_state(predecessor)
     successor = _render_upgrade_successor(
-        predecessor, url=url, token_env=token_env
+        predecessor, url=url, token_env=token_env, governed=governed
     )
     _require_accepted_states(
         prestate,
         states=(predecessor, successor),
-        schema="solidstats-memory-client-policy-upgrade/v1",
+        schema=("solidstats-memory-client-policy-governance/v1" if governed
+                else "solidstats-memory-client-policy-upgrade/v1"),
         create=create,
     )
     expected_current = predecessor if state == "predecessor" else successor
@@ -588,7 +596,7 @@ def _upgrade_transaction(
     observed, _ = _safe_file(config)
     _upgrade_registration_state(observed)
     observed_state, _, _ = _upgrade_policy_match(
-        observed, url=url, token_env=token_env
+        observed, url=url, token_env=token_env, governed=governed
     )
     expected_state = "predecessor" if rollback else "successor"
     if observed != target or observed_state != expected_state:
@@ -610,6 +618,21 @@ def upgrade_rollback(
 ) -> None:
     _upgrade_transaction(
         config, prestate, url=url, token_env=token_env, rollback=True
+    )
+
+
+@_locked_config_writer
+def governance_transaction(
+    config: Path, prestate: Path, *, url: str, token_env: str, rollback: bool,
+) -> None:
+    _upgrade_transaction(
+        config, prestate, url=url, token_env=token_env, rollback=rollback, governed=True,
+    )
+
+
+def governance_validate(config: Path, *, url: str, token_env: str) -> None:
+    _validate_upgrade_state(
+        config, url=url, token_env=token_env, expected="successor", governed=True,
     )
 
 
@@ -1182,6 +1205,9 @@ def _parser() -> argparse.ArgumentParser:
             "upgrade",
             "upgrade-validate-successor",
             "upgrade-rollback",
+            "governance-apply",
+            "governance-rollback",
+            "governance-validate",
         ),
     )
     parser.add_argument("--config", required=True, type=Path)
@@ -1209,6 +1235,8 @@ def main(argv: list[str] | None = None) -> int:
             "retire",
             "upgrade",
             "upgrade-rollback",
+            "governance-apply",
+            "governance-rollback",
         } and args.prestate is None:
             raise PolicyError("client config prestate path is required")
         if args.command in {
@@ -1221,6 +1249,9 @@ def main(argv: list[str] | None = None) -> int:
             "upgrade",
             "upgrade-validate-successor",
             "upgrade-rollback",
+            "governance-apply",
+            "governance-rollback",
+            "governance-validate",
         } and (
             args.url is None or args.token_env is None
         ):
@@ -1249,6 +1280,13 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "upgrade-validate-successor":
             upgrade_validate_successor(
                 args.config, url=args.url, token_env=args.token_env
+            )
+        elif args.command == "governance-validate":
+            governance_validate(args.config, url=args.url, token_env=args.token_env)
+        elif args.command in {"governance-apply", "governance-rollback"}:
+            governance_transaction(
+                args.config, args.prestate, url=args.url, token_env=args.token_env,
+                rollback=args.command == "governance-rollback",
             )
         elif args.command == "upgrade-rollback":
             upgrade_rollback(

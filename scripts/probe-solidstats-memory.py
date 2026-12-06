@@ -47,6 +47,26 @@ REQUIRED_TOOLS = (
     "mempalace_delete_drawer",
 )
 CURATOR_CLIENT_TOOLS = (*REQUIRED_TOOLS, "mempalace_update_drawer")
+SCOPED_TOOLS = frozenset(REQUIRED_TOOLS) - {"mempalace_delete_drawer"} | {
+    "solidstats_edit_drawer_content",
+    "solidstats_get_drawer_links",
+    "solidstats_change_drawer_link",
+}
+HISTORICAL_ONLY_TOOLS = (
+    "mempalace_update_drawer", "mempalace_delete_drawer", "mempalace_delete_drawers",
+    "mempalace_delete_by_source", "mempalace_status", "mempalace_get_drawers",
+    "mempalace_checkpoint", "mempalace_kg_add", "mempalace_kg_query",
+    "mempalace_kg_invalidate", "mempalace_diary_write", "mempalace_create_tunnel",
+    "mempalace_mine", "mempalace_sync", "solidstats_curator_apply",
+)
+SCOPED_ARGUMENTS = {
+    "mempalace_add_drawer": {"wing", "room", "content"},
+    "solidstats_edit_drawer_content": {"drawer_id", "expected_revision", "content"},
+    "solidstats_get_drawer_links": {"drawer_id", "limit", "offset"},
+    "solidstats_change_drawer_link": {
+        "source_drawer_id", "expected_revision", "relation_type", "target_drawer_id", "action", "explanation",
+    },
+}
 APPROVED_DRAWER_ID = "drawer_infrastructure_operations_234ea02816667f903010e583"
 APPROVED_SOURCE_WING = "infrastructure"
 APPROVED_ROOM = "operations"
@@ -666,13 +686,71 @@ def validate_client_tool_surface(
     }
 
 
-def _exact_drawer_payload(value: object, *, drawer_id: str) -> dict[str, object]:
+def validate_scoped_tool_surface(
+    tools: Mapping[str, object], *, source: str
+) -> None:
+    if source not in {"direct-server", "fresh-codex-client"} or set(tools) != SCOPED_TOOLS:
+        raise ProbeError("Scoped MCP tools must be the exact interactive registry")
+    for name, keys in SCOPED_ARGUMENTS.items():
+        descriptor = tools[name]
+        schema = descriptor.get("inputSchema") if isinstance(descriptor, Mapping) else None
+        if not isinstance(schema, Mapping) or schema.get("additionalProperties") is not False:
+            raise ProbeError("Scoped MCP tool has an open argument schema")
+        properties = schema.get("properties")
+        if not isinstance(properties, Mapping) or set(properties) != keys:
+            raise ProbeError("Scoped MCP tool argument schema differs")
+
+
+def require_denied_tool(session: McpSession, name: str, arguments: dict, error_code: int) -> None:
+    request_id = session.next_id
+    session.next_id += 1
+    response = http_probe(
+        session.transport,
+        {"jsonrpc": "2.0", "id": request_id, "method": "tools/call",
+         "params": {"name": name, "arguments": arguments}},
+        session_id=session.session_id, token_mode="valid",
+        protocol_version=session.protocol_version,
+    )
+    payload = response.payload
+    error = payload.get("error") if isinstance(payload, Mapping) else None
+    if response.status != 200 or not isinstance(error, Mapping) or (
+        payload.get("id") != request_id or error.get("code") != error_code or "result" in payload
+    ):
+        raise ProbeError("The direct MCP transport did not deny a forbidden operation")
+
+
+def probe_scoped_server(session: McpSession, drawer_id: str | None = None) -> None:
+    validate_scoped_tool_surface(mcp_list_tools(session), source="direct-server")
+    for name in HISTORICAL_ONLY_TOOLS:
+        require_denied_tool(session, name, {}, -32601)
+    require_denied_tool(session, "mempalace_list_drawers", {"collection": "outside-scope"}, -32602)
+    require_denied_tool(session, "mempalace_add_drawer", {"wing": "devops", "room": "operations"}, -32602)
+    require_denied_tool(session, "solidstats_edit_drawer_content", {"drawer_id": "missing"}, -32602)
+    rooms = _tool_data(mcp_call(session, "mempalace_list_rooms", {"wing": "devops"}))
+    if rooms.get("wing") != "devops" or not isinstance(rooms.get("rooms"), Mapping):
+        raise ProbeError("Scoped room lookup did not return a healthy result")
+    if drawer_id:
+        observed = _tool_data(mcp_call(session, "mempalace_get_drawer", {"drawer_id": drawer_id}))
+        revision = observed.get("revision")
+        if not isinstance(revision, str) or not SHA256.fullmatch(revision):
+            raise ProbeError("Scoped exact drawer read lacks a revision")
+        _exact_drawer_payload(observed, drawer_id=drawer_id, governed=True)
+        links = _tool_data(mcp_call(session, "solidstats_get_drawer_links", {"drawer_id": drawer_id}))
+        if links.get("drawer_id") != drawer_id or any(
+            not isinstance(links.get(key), list) for key in ("incoming", "outgoing")
+        ):
+            raise ProbeError("Scoped exact link lookup did not return both directions")
+
+
+def _exact_drawer_payload(value: object, *, drawer_id: str, governed: bool = False) -> dict[str, object]:
     if not isinstance(value, Mapping):
         raise ProbeError("drawer read-back is missing or malformed")
     payload = dict(value)
     if payload.get("drawer_id") != drawer_id:
         raise ProbeError("drawer read-back identity differs")
     required = {"drawer_id", "content", "wing", "room", "metadata"}
+    if governed:
+        required.add("revision")
     optional = {"chunks", "chunk_ids"}
     if not set(payload).issubset(required | optional) or not required.issubset(payload):
         raise ProbeError("drawer read-back shape differs")
@@ -1268,7 +1346,8 @@ def build_client_commands(
 
 
 def probe_client_policy(
-    *, config: Path, url: str, token_env: str, policy_script: Path | None = None
+    *, config: Path, url: str, token_env: str, policy_script: Path | None = None,
+    governed: bool = False,
 ) -> None:
     """Validate the exact effective allowlist in the machine-local client config."""
     script = policy_script or Path(__file__).with_name(
@@ -1278,7 +1357,7 @@ def probe_client_policy(
         (
             os.sys.executable,
             str(script),
-            "validate",
+            "governance-validate" if governed else "validate",
             "--config",
             str(config),
             "--name",
@@ -1382,12 +1461,17 @@ def _parser() -> argparse.ArgumentParser:
     full.add_argument("--archive-wing", default="infrastructure-archive")
     full.add_argument("--evidence", type=Path)
     full.add_argument("--raw-root", type=Path)
+    scoped = subparsers.add_parser("scoped", help="Probe the currently governed direct server without writing")
+    scoped.add_argument("--url", required=True)
+    scoped.add_argument("--token-env", required=True)
+    scoped.add_argument("--drawer-id")
     boundary = subparsers.add_parser("private-boundary")
     boundary.add_argument("--host", required=True)
     client_policy = subparsers.add_parser("client-policy")
     client_policy.add_argument("--config", required=True, type=Path)
     client_policy.add_argument("--url", required=True)
     client_policy.add_argument("--token-env", required=True)
+    client_policy.add_argument("--governed", action="store_true")
     validate_evidence = subparsers.add_parser("validate-evidence")
     validate_evidence.add_argument("--evidence", required=True, type=Path)
     return parser
@@ -1429,6 +1513,7 @@ def main(argv: list[str] | None = None) -> int:
                 config=args.config,
                 url=args.url,
                 token_env=args.token_env,
+                governed=args.governed,
             )
             print("PASS: client tool policy probe completed")
             return 0
@@ -1438,9 +1523,13 @@ def main(argv: list[str] | None = None) -> int:
         if not token:
             raise ProbeError("valid bearer token is unavailable")
         transport = StreamableHttpTransport(
-            args.url, token, raw_root=args.raw_root
+            args.url, token, raw_root=getattr(args, "raw_root", None)
         )
         auth, session = probe_auth_matrix(transport)
+        if args.command == "scoped":
+            probe_scoped_server(session, args.drawer_id)
+            print("PASS: governed direct MCP server policy and read checks")
+            return 0
         tools = mcp_list_tools(session)
         behavior = probe_behavior_matrix(
             session,

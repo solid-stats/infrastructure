@@ -49,7 +49,7 @@ path, token, body = json.load(sys.stdin)
 headers = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
 if token is not None:
     headers["Authorization"] = "Bearer " + token
-payload = None if body is None else json.dumps(body).encode()
+payload = None if body is None else b'' if body == '' else json.dumps(body).encode()
 try:
     response = urlopen(Request("http://127.0.0.1:8765" + path, payload, headers), timeout=25)
 except HTTPError as error:
@@ -59,6 +59,63 @@ with response:
     if response.headers.get_content_type() == "application/json" and raw:
         raw = json.loads(raw)
     print(json.dumps([response.status, raw]))
+"""
+
+FAULT_LAUNCHER = """\
+import os
+from pathlib import Path
+import runpy
+import sys
+
+sys.argv = sys.argv[1:]
+namespace = runpy.run_path(sys.argv[0], run_name="fixture_governance")
+marker = Path("/data/palace/.governance-test-fault")
+
+def interrupt(stage):
+    if marker.is_file() and marker.read_text() == stage:
+        marker.unlink()
+        os._exit(79)
+
+writer_class = namespace["Governance"]
+original_write = writer_class.write_record
+def write(self, col, old, content, **fields):
+    interrupt("before_drawer")
+    result = original_write(self, col, old, content, **fields)
+    interrupt("after_drawer")
+    return result
+writer_class.write_record = write
+
+links_class = namespace["LinkIndex"]
+original_recover = links_class.recover
+def recover(self, writer, col):
+    with self.transaction() as connection:
+        pending = connection.execute("SELECT 1 FROM solidstats_drawer_intent").fetchone()
+    result = original_recover(self, writer, col)
+    if pending:
+        interrupt("after_index")
+    return result
+links_class.recover = recover
+
+curator_class = namespace["Curator"]
+original_step = curator_class.apply_step
+def step(self, col, entry):
+    result = original_step(self, col, entry)
+    if entry["type"] == "retire":
+        interrupt("after_curator_retirement")
+    return result
+curator_class.apply_step = step
+
+backup_class = namespace["BackupProbe"]
+original_backup = backup_class.recover
+def cleanup(self, col):
+    with self.index.transaction() as connection:
+        pending = connection.execute("SELECT 1 FROM solidstats_backup_probe_intent").fetchone()
+    if pending:
+        interrupt("before_backup_cleanup")
+    return original_backup(self, col)
+backup_class.recover = cleanup
+
+raise SystemExit(namespace["main"]())
 """
 
 
@@ -90,6 +147,7 @@ class Runtime:
         self.name = f"solidstats-governance-{secrets.token_hex(6)}"
         self.qdrant = f"{self.name}-qdrant"
         self.token = secrets.token_hex(24)
+        self.backup_token = secrets.token_hex(24)
         self.image = declared_image(options.mempalace_image, options.mempalace_digest)
         qdrant_image = declared_image(QDRANT, QDRANT.rsplit("@", 1)[1])
         docker("network", "create", "--internal", self.name)
@@ -142,6 +200,7 @@ class Runtime:
             "MEMPALACE_EMBEDDING_DEVICE": "cpu",
             "MEMPALACE_EMBEDDING_MODEL": "embeddinggemma",
             "MEMPALACE_MCP_HTTP_TOKEN": self.token,
+            "SOLIDSTATS_BACKUP_PROBE_TOKEN": self.backup_token,
         }
         args = [
             "run", "--pull=never", "-d", "--name", self.name, "--network", self.name,
@@ -154,7 +213,7 @@ class Runtime:
         else:
             env["SOLIDSTATS_GOVERNANCE_SHA256"] = hashlib.sha256(GOVERNOR.read_bytes()).hexdigest()
             args += ["--mount", f"type=bind,source={GOVERNOR},target=/governance.py,readonly"]
-            command = ["python3", "-B", "/governance.py"]
+            command = ["python3", "-B", "-c", FAULT_LAUNCHER, "/governance.py"]
         for key, value in env.items():
             args += ["-e", f"{key}={value}"]
         docker(*args, "--entrypoint", command[0], self.image, *command[1:], *SERVER_ARGS)
@@ -182,6 +241,21 @@ class Runtime:
         output = docker(
             "exec", "-i", self.name, "python3", "-B", "-c", REQUEST,
             input_text=json.dumps([path, token, body]),
+        )
+        return json.loads(output)
+
+    def arm_fault(self, stage):
+        docker("exec", "-i", self.name, "python3", "-B", "-c",
+               "from pathlib import Path; import sys; "
+               "Path('/data/palace/.governance-test-fault').write_text(sys.stdin.read())",
+               input_text=stage)
+
+    def curator(self, actions, digest=None):
+        canonical = json.dumps(actions, sort_keys=True, ensure_ascii=True, separators=(",", ":"))
+        digest = digest or hashlib.sha256(canonical.encode()).hexdigest()
+        output = docker(
+            "exec", "-i", self.name, "python3", "-B", "/governance.py", "--curator-apply",
+            input_text=json.dumps({"actions": actions, "approval_digest": digest}), check=False,
         )
         return json.loads(output)
 
@@ -309,7 +383,9 @@ class TransportTests(unittest.TestCase):
         outgoing = FIXTURE.tool("solidstats_get_drawer_links", drawer_id=source["drawer_id"])
         incoming = FIXTURE.tool("solidstats_get_drawer_links", drawer_id=target_id)
         self.assertEqual(len(outgoing["outgoing"]), 1)
-        self.assertEqual(outgoing["outgoing"], incoming["incoming"])
+        self.assertEqual(outgoing["outgoing"], [
+            link for link in incoming["incoming"] if link["source_drawer_id"] == source["drawer_id"]
+        ])
         self.assertEqual(outgoing["outgoing"][0]["target_drawer_id"], target_id)
         self.assertEqual(outgoing["outgoing"][0]["relation_type"], "applies_to")
         archive = FIXTURE.tool("mempalace_get_drawer", drawer_id=target_id)
@@ -323,7 +399,122 @@ class TransportTests(unittest.TestCase):
             relation_type="applies_to", action="retire",
         )
         self.assertTrue(retire.get("success"), retire)
-        self.assertEqual(FIXTURE.tool("solidstats_get_drawer_links", drawer_id=target_id)["incoming"], [])
+        self.assertNotIn(source["drawer_id"], [
+            link["source_drawer_id"]
+            for link in FIXTURE.tool("solidstats_get_drawer_links", drawer_id=target_id)["incoming"]
+        ])
+
+
+    def test_interrupted_link_projection_reconciles_exact_state(self):
+        created = FIXTURE.tool(
+            "mempalace_add_drawer", wing="devops", room="operations",
+            content="One synthetic recovery scenario writes and indexes an archive relation in stages.",
+        )
+        self.assertTrue(created.get("success"), created)
+        source_id = created["drawer_id"]
+        target_id = FIXTURE.archive["drawer_id"]
+        outcomes = {"before_drawer": 0, "after_drawer": 1, "after_index": 2}
+        for stage, count in outcomes.items():
+            source = FIXTURE.tool("mempalace_get_drawer", drawer_id=source_id)
+            FIXTURE.arm_fault(stage)
+            with self.assertRaises(RuntimeError):
+                FIXTURE.tool(
+                    "solidstats_change_drawer_link", source_drawer_id=source_id,
+                    expected_revision=source["revision"], target_drawer_id=target_id,
+                    relation_type=stage, action="add",
+                    explanation="Verified via solid-stats/infrastructure@current:docs/runtime.md.",
+                )
+            FIXTURE.docker_restart()
+            outgoing = FIXTURE.tool("solidstats_get_drawer_links", drawer_id=source_id)["outgoing"]
+            incoming = FIXTURE.tool("solidstats_get_drawer_links", drawer_id=target_id)["incoming"]
+            self.assertEqual(len(outgoing), count)
+            self.assertEqual(outgoing, [link for link in incoming if link["source_drawer_id"] == source_id])
+
+    def test_interrupted_backup_fixture_cleanup_resumes_before_health(self):
+        route = "/internal/backup-writer-check"
+        before = FIXTURE.tool("mempalace_list_drawers", wing="devops", limit=30)
+        FIXTURE.arm_fault("before_backup_cleanup")
+        with self.assertRaises(RuntimeError):
+            FIXTURE.http(route, FIXTURE.backup_token, "")
+        FIXTURE.docker_restart()
+        self.assertEqual(FIXTURE.tool("mempalace_list_drawers", wing="devops", limit=30), before)
+        self.assertEqual(FIXTURE.http(route, FIXTURE.backup_token, "")[0], 200)
+
+    def test_backup_only_role_and_exact_fixture_cleanup(self):
+        route = "/internal/backup-writer-check"
+        for token in (None, FIXTURE.token, "unrelated-synthetic-credential"):
+            self.assertEqual(FIXTURE.http(route, token, "")[0], 401)
+        self.assertEqual(FIXTURE.http(route, FIXTURE.backup_token, {"drawer_id": "forged"})[0], 400)
+        request = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+        self.assertEqual(FIXTURE.http("/mcp", FIXTURE.backup_token, request)[0], 401)
+        before = FIXTURE.tool("mempalace_list_drawers", wing="devops", limit=30)
+        status, evidence = FIXTURE.http(route, FIXTURE.backup_token, "")
+        self.assertEqual(status, 200)
+        self.assertEqual(evidence, {
+            "success": True,
+            "checks": ["created", "read", "scope", "deleted", "absent"],
+        })
+        after = FIXTURE.tool("mempalace_list_drawers", wing="devops", limit=30)
+        self.assertEqual(before, after)
+
+    def test_curator_binds_exact_actions_and_archive_boundary(self):
+        def create(body, room="migrations"):
+            created = FIXTURE.tool("mempalace_add_drawer", wing="devops", room=room, content=body)
+            self.assertTrue(created.get("success"), created)
+            return FIXTURE.tool("mempalace_get_drawer", drawer_id=created["drawer_id"])
+
+        def action(kind, drawer, **fields):
+            return {
+                "action": kind, "drawer_id": drawer["drawer_id"],
+                "expected_revision": drawer["revision"], "reason": "Synthetic approved check",
+                "retire": [], **fields,
+            }
+
+        source = create("The temporary sentinel is suitable for the curator role transition check.")
+        move = action("relocate", source, destination={"wing": "devops", "room": "incidents"})
+        self.assertEqual(FIXTURE.curator([move], "0" * 64)["code"], "approval_mismatch")
+        self.assertEqual(FIXTURE.tool("mempalace_get_drawer", drawer_id=source["drawer_id"]), source)
+        tool = FIXTURE.rpc("tools/call", {"name": "solidstats_curator_apply", "arguments": {}})
+        self.assertEqual(tool["error"]["code"], -32601)
+        self.assertTrue(FIXTURE.curator([move]).get("success"))
+        self.assertEqual(FIXTURE.curator([move])["code"], "approval_replayed")
+        relocated = FIXTURE.tool("mempalace_get_drawer", drawer_id=source["drawer_id"])
+        self.assertEqual(relocated["room"], "incidents")
+        self.assertEqual(relocated["content"], source["content"])
+        self.assertEqual(FIXTURE.curator([action("invalidate", source)])["code"], "revision_conflict")
+        self.assertTrue(FIXTURE.curator([action("invalidate", relocated)]).get("success"))
+        invalidated = FIXTURE.tool("mempalace_get_drawer", drawer_id=source["drawer_id"])
+        self.assertEqual(invalidated["code"], "wrong_destination")
+        public = FIXTURE.tool("mempalace_list_drawers", wing="devops", room="incidents", limit=30)
+        self.assertNotIn(source["drawer_id"], [item["drawer_id"] for item in public["drawers"]])
+        similar = FIXTURE.tool("mempalace_check_duplicate", content=source["content"])
+        self.assertTrue(all(item["id"] != source["drawer_id"] for item in similar["matches"]))
+
+        target = create("The unneeded ephemeral sample is distinct from the original role transition sentinel.")
+        archive = FIXTURE.tool("mempalace_get_drawer", drawer_id=FIXTURE.archive["drawer_id"])
+        self.assertEqual(FIXTURE.curator([action("delete", archive)])["code"], "wrong_destination")
+        owner = create("One live worker guard owns an incoming navigation line before deletion.", "conventions")
+        linked = FIXTURE.tool(
+            "solidstats_change_drawer_link", source_drawer_id=owner["drawer_id"],
+            expected_revision=owner["revision"], relation_type="applies_to",
+            target_drawer_id=target["drawer_id"], action="add",
+            explanation="The owning row proves the active relationship during exact delete acceptance.",
+        )
+        self.assertTrue(linked.get("success"), linked)
+        self.assertEqual(FIXTURE.curator([action("delete", target)])["code"], "approval_mismatch")
+        deletion = action("delete", target, retire=[{
+            "source_drawer_id": linked["drawer_id"], "target_drawer_id": target["drawer_id"],
+            "relation_type": "applies_to", "expected_revision": linked["revision"],
+        }])
+        FIXTURE.arm_fault("after_curator_retirement")
+        with self.assertRaises(ValueError):
+            FIXTURE.curator([deletion])
+        FIXTURE.docker_restart()
+        self.assertEqual(FIXTURE.curator([deletion])["code"], "approval_replayed")
+        self.assertEqual(FIXTURE.tool("mempalace_get_drawer", drawer_id=target["drawer_id"])["code"],
+                         "missing_record")
+        self.assertEqual(FIXTURE.tool("solidstats_get_drawer_links", drawer_id=owner["drawer_id"])["outgoing"], [])
+        self.assertEqual(FIXTURE.tool("mempalace_get_drawer", drawer_id=archive["drawer_id"]), archive)
 
     def test_invalid_destinations_and_duplicate_prevention(self):
         content = "A synthetic duplicate for the isolated concurrency acceptance."

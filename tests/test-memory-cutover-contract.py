@@ -3282,6 +3282,52 @@ class MemoryCutoverContractTests(unittest.TestCase):
         self.assertEqual(0, rolled_back.returncode, rolled_back.stderr)
         self.assertEqual(predecessor, config.read_bytes())
 
+    def test_governed_client_policy_is_an_exact_independent_transaction(self) -> None:
+        private = self.root / "governed-client"
+        private.mkdir(mode=0o700)
+        config = private / "config.toml"
+        prestate = private / "governed.prestate.toml"
+        binding = {
+            "url": "https://memory.example/solidstats/mcp",
+            "token_env": "MEMPALACE_SOLIDSTATS_MCP_TOKEN",
+        }
+        prefix = (
+            b'[mcp_servers.solidstats_memory]\r\n'
+            b'url = "https://memory.example/solidstats/mcp"\r\n'
+            b'bearer_token_env_var = "MEMPALACE_SOLIDSTATS_MCP_TOKEN"\r\n'
+            b'enabled_tools = '
+        )
+        suffix = b'\r\n# Preserve these bytes\r\n[plugins.unrelated]\r\nenabled = true\r\n'
+
+        def configured(names: tuple[str, ...]) -> bytes:
+            return prefix + json.dumps(names, separators=(",", ":")).encode() + suffix
+
+        historical = configured(CLIENT_POLICY.PHASE21_TOOLS)
+        predecessor = configured(CLIENT_POLICY.CURATOR_CLIENT_TOOLS)
+        successor = configured(CLIENT_POLICY.GOVERNED_CLIENT_TOOLS)
+        config.write_bytes(historical)
+        config.chmod(0o600)
+        with self.assertRaises(CLIENT_POLICY.PolicyError):
+            CLIENT_POLICY.governance_transaction(config, prestate, rollback=False, **binding)
+        self.assertEqual(config.read_bytes(), historical)
+        config.write_bytes(predecessor)
+        CLIENT_POLICY.governance_transaction(config, prestate, rollback=False, **binding)
+        self.assertEqual(config.read_bytes(), successor)
+        self.assertEqual(prestate.read_bytes(), predecessor)
+        self.assertEqual(set(CLIENT_POLICY.GOVERNED_CLIENT_TOOLS), PROBE.SCOPED_TOOLS)
+        CLIENT_POLICY.governance_validate(config, **binding)
+        with self.assertRaises(CLIENT_POLICY.PolicyError):
+            CLIENT_POLICY.upgrade_validate_successor(config, **binding)
+        CLIENT_POLICY.governance_transaction(config, prestate, rollback=False, **binding)
+        self.assertEqual(config.read_bytes(), successor)
+        config.write_bytes(successor + b"# concurrent unapproved drift\n")
+        with self.assertRaises(CLIENT_POLICY.PolicyError):
+            CLIENT_POLICY.governance_transaction(config, prestate, rollback=True, **binding)
+        self.assertEqual(config.read_bytes(), successor + b"# concurrent unapproved drift\n")
+        config.write_bytes(successor)
+        CLIENT_POLICY.governance_transaction(config, prestate, rollback=True, **binding)
+        self.assertEqual(config.read_bytes(), predecessor)
+
     def test_client_policy_upgrade_rejects_every_nonexact_state_without_write(
         self,
     ) -> None:
