@@ -17,7 +17,7 @@ metadata:
     app.kubernetes.io/name: solidstats-memory-backup
     app.kubernetes.io/part-of: solidstats-memory
 binaryData:
-  solidstats_memory_backup_oracle.py: IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwoiIiJNZW1QYWxhY2UgMy41IGFuZCAzLjExIGJhY2t1cCBiZWhhdmlvci1vcmFjbGUgcmVzcG9uc2UgY2hlY2tzLgoKU291cmNlczoKaHR0cHM6Ly9naXRodWIuY29tL01lbVBhbGFjZS9tZW1wYWxhY2UvYmxvYi92My41LjAvbWVtcGFsYWNlL21jcF9zZXJ2ZXIucHkjTDIyODItTDIzMTcKaHR0cHM6Ly9naXRodWIuY29tL01lbVBhbGFjZS9tZW1wYWxhY2UvYmxvYi92My4xMS4wL21lbXBhbGFjZS9tY3Bfc2VydmVyL3Rvb2xzX3dyaXRlLnB5I0w2NDUtTDcxNwoiIiIKCmZyb20gX19mdXR1cmVfXyBpbXBvcnQgYW5ub3RhdGlvbnMKCmltcG9ydCBqc29uCmZyb20gdHlwaW5nIGltcG9ydCBJdGVyYWJsZSwgTWFwcGluZwoKCmNsYXNzIEJhY2t1cE9yYWNsZUVycm9yKFZhbHVlRXJyb3IpOgogICAgIiIiQSB2YWx1ZS1mcmVlIGJlaGF2aW9yLW9yYWNsZSBjb250cmFjdCBmYWlsdXJlLiIiIgoKCmRlZiByZXF1aXJlX2FjdGl2ZV9iYWNrdXBfYWxpYXMocmVzcG9uc2U6IE1hcHBpbmdbc3RyLCBvYmplY3RdLCAqLCBwaHlzaWNhbDogc3RyLCBhbGlhczogc3RyKSAtPiBOb25lOgogICAgIiIiUmVqZWN0IGEgc25hcHNob3Qgc291cmNlIHRoYXQgbm8gbG9uZ2VyIG93bnMgdGhlIHdvcmtpbmcgbG9naWNhbCBhbGlhcy4iIiIKICAgIHJlc3VsdCA9IHJlc3BvbnNlLmdldCgicmVzdWx0IikKICAgIHJvd3MgPSByZXN1bHQuZ2V0KCJhbGlhc2VzIikgaWYgaXNpbnN0YW5jZShyZXN1bHQsIE1hcHBpbmcpIGVsc2UgTm9uZQogICAgaWYgbm90IGlzaW5zdGFuY2Uocm93cywgbGlzdCkgb3Igbm90IHBoeXNpY2FsIG9yIG5vdCBhbGlhcyBvciBzdW0oCiAgICAgICAgaXNpbnN0YW5jZShyb3csIE1hcHBpbmcpCiAgICAgICAgYW5kIHJvdy5nZXQoImNvbGxlY3Rpb25fbmFtZSIpID09IHBoeXNpY2FsCiAgICAgICAgYW5kIHJvdy5nZXQoImFsaWFzX25hbWUiKSA9PSBhbGlhcwogICAgICAgIGZvciByb3cgaW4gcm93cwogICAgKSAhPSAxOgogICAgICAgIHJhaXNlIEJhY2t1cE9yYWNsZUVycm9yKCJiYWNrdXAgY29sbGVjdGlvbiBkb2VzIG5vdCBvd24gdGhlIGFjdGl2ZSBydW50aW1lIGFsaWFzIikKCgpkZWYgdG9vbF9kYXRhKHJlc3VsdDogTWFwcGluZ1tzdHIsIG9iamVjdF0pIC0+IE1hcHBpbmdbc3RyLCBvYmplY3RdOgogICAgIiIiUmVqZWN0IGV2ZXJ5IHRvb2wgZXJyb3IgYW5kIHJldHVybiBvbmUgc3RydWN0dXJlZCBtYXBwaW5nLiIiIgogICAgaWYgcmVzdWx0LmdldCgiaXNFcnJvciIpIGlzIFRydWU6CiAgICAgICAgcmFpc2UgQmFja3VwT3JhY2xlRXJyb3IoImJlaGF2aW9yIG9yYWNsZSBNQ1AgdG9vbCBjYWxsIGZhaWxlZCIpCiAgICBzdHJ1Y3R1cmVkID0gcmVzdWx0LmdldCgic3RydWN0dXJlZENvbnRlbnQiKQogICAgaWYgaXNpbnN0YW5jZShzdHJ1Y3R1cmVkLCBNYXBwaW5nKToKICAgICAgICByZXR1cm4gc3RydWN0dXJlZAogICAgY29udGVudCA9IHJlc3VsdC5nZXQoImNvbnRlbnQiKQogICAgaWYgaXNpbnN0YW5jZShjb250ZW50LCBsaXN0KToKICAgICAgICBmb3IgaXRlbSBpbiBjb250ZW50OgogICAgICAgICAgICBpZiBub3QgaXNpbnN0YW5jZShpdGVtLCBNYXBwaW5nKSBvciBpdGVtLmdldCgidHlwZSIpICE9ICJ0ZXh0IjoKICAgICAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgICAgIHRleHQgPSBpdGVtLmdldCgidGV4dCIpCiAgICAgICAgICAgIGlmIG5vdCBpc2luc3RhbmNlKHRleHQsIHN0cik6CiAgICAgICAgICAgICAgICBjb250aW51ZQogICAgICAgICAgICB0cnk6CiAgICAgICAgICAgICAgICBkZWNvZGVkID0ganNvbi5sb2Fkcyh0ZXh0KQogICAgICAgICAgICBleGNlcHQganNvbi5KU09ORGVjb2RlRXJyb3I6CiAgICAgICAgICAgICAgICBjb250aW51ZQogICAgICAgICAgICBpZiBpc2luc3RhbmNlKGRlY29kZWQsIE1hcHBpbmcpOgogICAgICAgICAgICAgICAgcmV0dXJuIGRlY29kZWQKICAgIHJhaXNlIEJhY2t1cE9yYWNsZUVycm9yKCJiZWhhdmlvciBvcmFjbGUgcmVzdWx0IGlzIHVuc3RydWN0dXJlZCIpCgoKZGVmIHZhbGlkYXRlX2RlbGV0ZV9yZXN1bHQoCiAgICByZXN1bHQ6IE1hcHBpbmdbc3RyLCBvYmplY3RdLCAqLCBkcmF3ZXJfaWQ6IHN0cgopIC0+IE5vbmU6CiAgICAiIiJSZXF1aXJlIGVpdGhlciByZXZpZXdlZCBkZWxldGUgc2NoZW1hLCBpbmNsdWRpbmcgdmFsaWQgY2xvc2V0IGNvdW50cy4iIiIKICAgIGRlbGV0ZWRfaWRzID0gcmVzdWx0LmdldCgiZGVsZXRlZF9pZHMiKQogICAgY2h1bmtzX2RlbGV0ZWQgPSByZXN1bHQuZ2V0KCJjaHVua3NfZGVsZXRlZCIpCiAgICBpZiAoCiAgICAgICAgc2V0KHJlc3VsdCkgbm90IGluICgKICAgICAgICAgICAgeyJzdWNjZXNzIiwgImRyYXdlcl9pZCIsICJkZWxldGVkX2lkcyIsICJjaHVua3NfZGVsZXRlZCJ9LAogICAgICAgICAgICB7InN1Y2Nlc3MiLCAiZHJhd2VyX2lkIiwgImRlbGV0ZWRfaWRzIiwgImNodW5rc19kZWxldGVkIiwgImNsb3NldHNfZGVsZXRlZCJ9LAogICAgICAgICkKICAgICAgICBvciAoImNsb3NldHNfZGVsZXRlZCIgaW4gcmVzdWx0IGFuZCAoCiAgICAgICAgICAgIHR5cGUocmVzdWx0WyJjbG9zZXRzX2RlbGV0ZWQiXSkgaXMgbm90IGludCBvciByZXN1bHRbImNsb3NldHNfZGVsZXRlZCJdIDwgMAogICAgICAgICkpCiAgICAgICAgb3IgcmVzdWx0LmdldCgic3VjY2VzcyIpIGlzIG5vdCBUcnVlCiAgICAgICAgb3IgcmVzdWx0LmdldCgiZHJhd2VyX2lkIikgIT0gZHJhd2VyX2lkCiAgICAgICAgb3Igbm90IGlzaW5zdGFuY2UoZGVsZXRlZF9pZHMsIGxpc3QpCiAgICAgICAgb3Igbm90IGRlbGV0ZWRfaWRzCiAgICAgICAgb3Igbm90IGFsbChpc2luc3RhbmNlKHZhbHVlLCBzdHIpIGFuZCB2YWx1ZSBmb3IgdmFsdWUgaW4gZGVsZXRlZF9pZHMpCiAgICAgICAgb3IgdHlwZShjaHVua3NfZGVsZXRlZCkgaXMgbm90IGludAogICAgICAgIG9yIGNodW5rc19kZWxldGVkICE9IGxlbihkZWxldGVkX2lkcykKICAgICk6CiAgICAgICAgcmFpc2UgQmFja3VwT3JhY2xlRXJyb3IoImJlaGF2aW9yIG9yYWNsZSBjbGVhbnVwIGNvbnRyYWN0IGZhaWxlZCIpCgoKZGVmIHZhbGlkYXRlX25vdF9mb3VuZF9yZXN1bHQoCiAgICByZXN1bHQ6IE1hcHBpbmdbc3RyLCBvYmplY3RdLCAqLCBkcmF3ZXJfaWQ6IHN0cgopIC0+IE5vbmU6CiAgICAiIiJSZXF1aXJlIHRoZSBleGFjdCB2My41LjAgZ2V0LWRyYXdlciBub3QtZm91bmQgbWFwcGluZy4iIiIKICAgIGlmIHJlc3VsdCAhPSB7ImVycm9yIjogZiJEcmF3ZXIgbm90IGZvdW5kOiB7ZHJhd2VyX2lkfSJ9OgogICAgICAgIHJhaXNlIEJhY2t1cE9yYWNsZUVycm9yKCJiZWhhdmlvciBvcmFjbGUgY2xlYW51cCBhYnNlbmNlIGZhaWxlZCIpCgoKZGVmIHJlcXVpcmVfZXhhY3RfYWJzZW5jZSgKICAgIGRyYXdlcl9pZDogc3RyLCBwYWdlczogSXRlcmFibGVbTWFwcGluZ1tzdHIsIG9iamVjdF1dCikgLT4gTm9uZToKICAgICIiIlByb3ZlIGV4YWN0LUlEIGFic2VuY2UgZnJvbSBvbmUgY29tcGxldGUgYm91bmRlZCBsaXN0IHRyYXZlcnNhbC4iIiIKICAgIGZvdW5kOiBzZXRbc3RyXSA9IHNldCgpCiAgICBleHBlY3RlZF90b3RhbDogaW50IHwgTm9uZSA9IE5vbmUKICAgIGV4cGVjdGVkX29mZnNldCA9IDAKICAgIGZvciBwYWdlX251bWJlciwgcGFnZSBpbiBlbnVtZXJhdGUocGFnZXMpOgogICAgICAgIGRyYXdlcnMgPSBwYWdlLmdldCgiZHJhd2VycyIpCiAgICAgICAgdG90YWwgPSBwYWdlLmdldCgidG90YWwiKQogICAgICAgIGNvdW50ID0gcGFnZS5nZXQoImNvdW50IikKICAgICAgICBvZmZzZXQgPSBwYWdlLmdldCgib2Zmc2V0IikKICAgICAgICBsaW1pdCA9IHBhZ2UuZ2V0KCJsaW1pdCIpCiAgICAgICAgaWYgKAogICAgICAgICAgICBzZXQocGFnZSkgIT0geyJkcmF3ZXJzIiwgInRvdGFsIiwgImNvdW50IiwgIm9mZnNldCIsICJsaW1pdCJ9CiAgICAgICAgICAgIG9yIG5vdCBpc2luc3RhbmNlKGRyYXdlcnMsIGxpc3QpCiAgICAgICAgICAgIG9yIHR5cGUodG90YWwpIGlzIG5vdCBpbnQKICAgICAgICAgICAgb3IgdHlwZShjb3VudCkgaXMgbm90IGludAogICAgICAgICAgICBvciB0eXBlKG9mZnNldCkgaXMgbm90IGludAogICAgICAgICAgICBvciB0eXBlKGxpbWl0KSBpcyBub3QgaW50CiAgICAgICAgICAgIG9yIGNvdW50ICE9IGxlbihkcmF3ZXJzKQogICAgICAgICAgICBvciBvZmZzZXQgIT0gZXhwZWN0ZWRfb2Zmc2V0CiAgICAgICAgICAgIG9yIGxpbWl0IDwgMQogICAgICAgICAgICBvciBsaW1pdCA+IDEwMAogICAgICAgICAgICBvciB0b3RhbCA8IDAKICAgICAgICAgICAgb3IgdG90YWwgPiAxMF8wMDAKICAgICAgICAgICAgb3IgKGV4cGVjdGVkX3RvdGFsIGlzIG5vdCBOb25lIGFuZCB0b3RhbCAhPSBleHBlY3RlZF90b3RhbCkKICAgICAgICApOgogICAgICAgICAgICByYWlzZSBCYWNrdXBPcmFjbGVFcnJvcigiYmVoYXZpb3Igb3JhY2xlIGludmVudG9yeSBpcyBpbnZhbGlkIikKICAgICAgICBleHBlY3RlZF90b3RhbCA9IHRvdGFsCiAgICAgICAgZXhwZWN0ZWRfb2Zmc2V0ICs9IGNvdW50CiAgICAgICAgZm9yIGl0ZW0gaW4gZHJhd2VyczoKICAgICAgICAgICAgaWYgbm90IGlzaW5zdGFuY2UoaXRlbSwgTWFwcGluZyk6CiAgICAgICAgICAgICAgICByYWlzZSBCYWNrdXBPcmFjbGVFcnJvcigiYmVoYXZpb3Igb3JhY2xlIGludmVudG9yeSBpcyBpbnZhbGlkIikKICAgICAgICAgICAgY2FuZGlkYXRlID0gaXRlbS5nZXQoImRyYXdlcl9pZCIpIG9yIGl0ZW0uZ2V0KCJpZCIpCiAgICAgICAgICAgIGlmIG5vdCBpc2luc3RhbmNlKGNhbmRpZGF0ZSwgc3RyKSBvciBub3QgY2FuZGlkYXRlIG9yIGNhbmRpZGF0ZSBpbiBmb3VuZDoKICAgICAgICAgICAgICAgIHJhaXNlIEJhY2t1cE9yYWNsZUVycm9yKCJiZWhhdmlvciBvcmFjbGUgaW52ZW50b3J5IGlzIGludmFsaWQiKQogICAgICAgICAgICBmb3VuZC5hZGQoY2FuZGlkYXRlKQogICAgICAgIGlmIHBhZ2VfbnVtYmVyID49IDk5OgogICAgICAgICAgICByYWlzZSBCYWNrdXBPcmFjbGVFcnJvcigiYmVoYXZpb3Igb3JhY2xlIGludmVudG9yeSBleGNlZWRlZCBpdHMgYm91bmQiKQogICAgaWYgZXhwZWN0ZWRfdG90YWwgaXMgTm9uZSBvciBsZW4oZm91bmQpICE9IGV4cGVjdGVkX3RvdGFsOgogICAgICAgIHJhaXNlIEJhY2t1cE9yYWNsZUVycm9yKCJiZWhhdmlvciBvcmFjbGUgaW52ZW50b3J5IGlzIGluY29tcGxldGUiKQogICAgaWYgZHJhd2VyX2lkIGluIGZvdW5kOgogICAgICAgIHJhaXNlIEJhY2t1cE9yYWNsZUVycm9yKCJiZWhhdmlvciBvcmFjbGUgY2xlYW51cCBhYnNlbmNlIGZhaWxlZCIpCg==
+  solidstats_memory_backup_oracle.py: IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwoiIiJNZW1QYWxhY2UgMy41IGFuZCAzLjExIGJhY2t1cCBiZWhhdmlvci1vcmFjbGUgcmVzcG9uc2UgY2hlY2tzLgoKU291cmNlczoKaHR0cHM6Ly9naXRodWIuY29tL01lbVBhbGFjZS9tZW1wYWxhY2UvYmxvYi92My41LjAvbWVtcGFsYWNlL21jcF9zZXJ2ZXIucHkjTDIyODItTDIzMTcKaHR0cHM6Ly9naXRodWIuY29tL01lbVBhbGFjZS9tZW1wYWxhY2UvYmxvYi92My4xMS4wL21lbXBhbGFjZS9tY3Bfc2VydmVyL3Rvb2xzX3dyaXRlLnB5I0w2NDUtTDcxNwoiIiIKCmZyb20gX19mdXR1cmVfXyBpbXBvcnQgYW5ub3RhdGlvbnMKCmZyb20gY29udGV4dGxpYiBpbXBvcnQgY2xvc2luZwppbXBvcnQganNvbgpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKaW1wb3J0IHNodXRpbAppbXBvcnQgc3FsaXRlMwppbXBvcnQgdGVtcGZpbGUKZnJvbSB0eXBpbmcgaW1wb3J0IEl0ZXJhYmxlLCBNYXBwaW5nCmZyb20gdXJsbGliIGltcG9ydCByZXF1ZXN0CgoKY2xhc3MgQmFja3VwT3JhY2xlRXJyb3IoVmFsdWVFcnJvcik6CiAgICAiIiJBIHZhbHVlLWZyZWUgYmVoYXZpb3Itb3JhY2xlIGNvbnRyYWN0IGZhaWx1cmUuIiIiCgoKZGVmIHJlcXVpcmVfYWN0aXZlX2JhY2t1cF9hbGlhcyhyZXNwb25zZTogTWFwcGluZ1tzdHIsIG9iamVjdF0sICosIHBoeXNpY2FsOiBzdHIsIGFsaWFzOiBzdHIpIC0+IE5vbmU6CiAgICAiIiJSZWplY3QgYSBzbmFwc2hvdCBzb3VyY2UgdGhhdCBubyBsb25nZXIgb3ducyB0aGUgd29ya2luZyBsb2dpY2FsIGFsaWFzLiIiIgogICAgcmVzdWx0ID0gcmVzcG9uc2UuZ2V0KCJyZXN1bHQiKQogICAgcm93cyA9IHJlc3VsdC5nZXQoImFsaWFzZXMiKSBpZiBpc2luc3RhbmNlKHJlc3VsdCwgTWFwcGluZykgZWxzZSBOb25lCiAgICBpZiBub3QgaXNpbnN0YW5jZShyb3dzLCBsaXN0KSBvciBub3QgcGh5c2ljYWwgb3Igbm90IGFsaWFzIG9yIHN1bSgKICAgICAgICBpc2luc3RhbmNlKHJvdywgTWFwcGluZykKICAgICAgICBhbmQgcm93LmdldCgiY29sbGVjdGlvbl9uYW1lIikgPT0gcGh5c2ljYWwKICAgICAgICBhbmQgcm93LmdldCgiYWxpYXNfbmFtZSIpID09IGFsaWFzCiAgICAgICAgZm9yIHJvdyBpbiByb3dzCiAgICApICE9IDE6CiAgICAgICAgcmFpc2UgQmFja3VwT3JhY2xlRXJyb3IoImJhY2t1cCBjb2xsZWN0aW9uIGRvZXMgbm90IG93biB0aGUgYWN0aXZlIHJ1bnRpbWUgYWxpYXMiKQoKCmRlZiB0b29sX2RhdGEocmVzdWx0OiBNYXBwaW5nW3N0ciwgb2JqZWN0XSkgLT4gTWFwcGluZ1tzdHIsIG9iamVjdF06CiAgICAiIiJSZWplY3QgZXZlcnkgdG9vbCBlcnJvciBhbmQgcmV0dXJuIG9uZSBzdHJ1Y3R1cmVkIG1hcHBpbmcuIiIiCiAgICBpZiByZXN1bHQuZ2V0KCJpc0Vycm9yIikgaXMgVHJ1ZToKICAgICAgICByYWlzZSBCYWNrdXBPcmFjbGVFcnJvcigiYmVoYXZpb3Igb3JhY2xlIE1DUCB0b29sIGNhbGwgZmFpbGVkIikKICAgIHN0cnVjdHVyZWQgPSByZXN1bHQuZ2V0KCJzdHJ1Y3R1cmVkQ29udGVudCIpCiAgICBpZiBpc2luc3RhbmNlKHN0cnVjdHVyZWQsIE1hcHBpbmcpOgogICAgICAgIHJldHVybiBzdHJ1Y3R1cmVkCiAgICBjb250ZW50ID0gcmVzdWx0LmdldCgiY29udGVudCIpCiAgICBpZiBpc2luc3RhbmNlKGNvbnRlbnQsIGxpc3QpOgogICAgICAgIGZvciBpdGVtIGluIGNvbnRlbnQ6CiAgICAgICAgICAgIGlmIG5vdCBpc2luc3RhbmNlKGl0ZW0sIE1hcHBpbmcpIG9yIGl0ZW0uZ2V0KCJ0eXBlIikgIT0gInRleHQiOgogICAgICAgICAgICAgICAgY29udGludWUKICAgICAgICAgICAgdGV4dCA9IGl0ZW0uZ2V0KCJ0ZXh0IikKICAgICAgICAgICAgaWYgbm90IGlzaW5zdGFuY2UodGV4dCwgc3RyKToKICAgICAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgICAgIHRyeToKICAgICAgICAgICAgICAgIGRlY29kZWQgPSBqc29uLmxvYWRzKHRleHQpCiAgICAgICAgICAgIGV4Y2VwdCBqc29uLkpTT05EZWNvZGVFcnJvcjoKICAgICAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgICAgIGlmIGlzaW5zdGFuY2UoZGVjb2RlZCwgTWFwcGluZyk6CiAgICAgICAgICAgICAgICByZXR1cm4gZGVjb2RlZAogICAgcmFpc2UgQmFja3VwT3JhY2xlRXJyb3IoImJlaGF2aW9yIG9yYWNsZSByZXN1bHQgaXMgdW5zdHJ1Y3R1cmVkIikKCgpkZWYgdmFsaWRhdGVfZGVsZXRlX3Jlc3VsdCgKICAgIHJlc3VsdDogTWFwcGluZ1tzdHIsIG9iamVjdF0sICosIGRyYXdlcl9pZDogc3RyCikgLT4gTm9uZToKICAgICIiIlJlcXVpcmUgZWl0aGVyIHJldmlld2VkIGRlbGV0ZSBzY2hlbWEsIGluY2x1ZGluZyB2YWxpZCBjbG9zZXQgY291bnRzLiIiIgogICAgZGVsZXRlZF9pZHMgPSByZXN1bHQuZ2V0KCJkZWxldGVkX2lkcyIpCiAgICBjaHVua3NfZGVsZXRlZCA9IHJlc3VsdC5nZXQoImNodW5rc19kZWxldGVkIikKICAgIGlmICgKICAgICAgICBzZXQocmVzdWx0KSBub3QgaW4gKAogICAgICAgICAgICB7InN1Y2Nlc3MiLCAiZHJhd2VyX2lkIiwgImRlbGV0ZWRfaWRzIiwgImNodW5rc19kZWxldGVkIn0sCiAgICAgICAgICAgIHsic3VjY2VzcyIsICJkcmF3ZXJfaWQiLCAiZGVsZXRlZF9pZHMiLCAiY2h1bmtzX2RlbGV0ZWQiLCAiY2xvc2V0c19kZWxldGVkIn0sCiAgICAgICAgKQogICAgICAgIG9yICgiY2xvc2V0c19kZWxldGVkIiBpbiByZXN1bHQgYW5kICgKICAgICAgICAgICAgdHlwZShyZXN1bHRbImNsb3NldHNfZGVsZXRlZCJdKSBpcyBub3QgaW50IG9yIHJlc3VsdFsiY2xvc2V0c19kZWxldGVkIl0gPCAwCiAgICAgICAgKSkKICAgICAgICBvciByZXN1bHQuZ2V0KCJzdWNjZXNzIikgaXMgbm90IFRydWUKICAgICAgICBvciByZXN1bHQuZ2V0KCJkcmF3ZXJfaWQiKSAhPSBkcmF3ZXJfaWQKICAgICAgICBvciBub3QgaXNpbnN0YW5jZShkZWxldGVkX2lkcywgbGlzdCkKICAgICAgICBvciBub3QgZGVsZXRlZF9pZHMKICAgICAgICBvciBub3QgYWxsKGlzaW5zdGFuY2UodmFsdWUsIHN0cikgYW5kIHZhbHVlIGZvciB2YWx1ZSBpbiBkZWxldGVkX2lkcykKICAgICAgICBvciB0eXBlKGNodW5rc19kZWxldGVkKSBpcyBub3QgaW50CiAgICAgICAgb3IgY2h1bmtzX2RlbGV0ZWQgIT0gbGVuKGRlbGV0ZWRfaWRzKQogICAgKToKICAgICAgICByYWlzZSBCYWNrdXBPcmFjbGVFcnJvcigiYmVoYXZpb3Igb3JhY2xlIGNsZWFudXAgY29udHJhY3QgZmFpbGVkIikKCgpkZWYgdmFsaWRhdGVfbm90X2ZvdW5kX3Jlc3VsdCgKICAgIHJlc3VsdDogTWFwcGluZ1tzdHIsIG9iamVjdF0sICosIGRyYXdlcl9pZDogc3RyCikgLT4gTm9uZToKICAgICIiIlJlcXVpcmUgdGhlIGV4YWN0IHYzLjUuMCBnZXQtZHJhd2VyIG5vdC1mb3VuZCBtYXBwaW5nLiIiIgogICAgaWYgcmVzdWx0ICE9IHsiZXJyb3IiOiBmIkRyYXdlciBub3QgZm91bmQ6IHtkcmF3ZXJfaWR9In06CiAgICAgICAgcmFpc2UgQmFja3VwT3JhY2xlRXJyb3IoImJlaGF2aW9yIG9yYWNsZSBjbGVhbnVwIGFic2VuY2UgZmFpbGVkIikKCgpkZWYgcmVxdWlyZV9leGFjdF9hYnNlbmNlKAogICAgZHJhd2VyX2lkOiBzdHIsIHBhZ2VzOiBJdGVyYWJsZVtNYXBwaW5nW3N0ciwgb2JqZWN0XV0KKSAtPiBOb25lOgogICAgIiIiUHJvdmUgZXhhY3QtSUQgYWJzZW5jZSBmcm9tIG9uZSBjb21wbGV0ZSBib3VuZGVkIGxpc3QgdHJhdmVyc2FsLiIiIgogICAgZm91bmQ6IHNldFtzdHJdID0gc2V0KCkKICAgIGV4cGVjdGVkX3RvdGFsOiBpbnQgfCBOb25lID0gTm9uZQogICAgZXhwZWN0ZWRfb2Zmc2V0ID0gMAogICAgZm9yIHBhZ2VfbnVtYmVyLCBwYWdlIGluIGVudW1lcmF0ZShwYWdlcyk6CiAgICAgICAgZHJhd2VycyA9IHBhZ2UuZ2V0KCJkcmF3ZXJzIikKICAgICAgICB0b3RhbCA9IHBhZ2UuZ2V0KCJ0b3RhbCIpCiAgICAgICAgY291bnQgPSBwYWdlLmdldCgiY291bnQiKQogICAgICAgIG9mZnNldCA9IHBhZ2UuZ2V0KCJvZmZzZXQiKQogICAgICAgIGxpbWl0ID0gcGFnZS5nZXQoImxpbWl0IikKICAgICAgICBpZiAoCiAgICAgICAgICAgIHNldChwYWdlKSAhPSB7ImRyYXdlcnMiLCAidG90YWwiLCAiY291bnQiLCAib2Zmc2V0IiwgImxpbWl0In0KICAgICAgICAgICAgb3Igbm90IGlzaW5zdGFuY2UoZHJhd2VycywgbGlzdCkKICAgICAgICAgICAgb3IgdHlwZSh0b3RhbCkgaXMgbm90IGludAogICAgICAgICAgICBvciB0eXBlKGNvdW50KSBpcyBub3QgaW50CiAgICAgICAgICAgIG9yIHR5cGUob2Zmc2V0KSBpcyBub3QgaW50CiAgICAgICAgICAgIG9yIHR5cGUobGltaXQpIGlzIG5vdCBpbnQKICAgICAgICAgICAgb3IgY291bnQgIT0gbGVuKGRyYXdlcnMpCiAgICAgICAgICAgIG9yIG9mZnNldCAhPSBleHBlY3RlZF9vZmZzZXQKICAgICAgICAgICAgb3IgbGltaXQgPCAxCiAgICAgICAgICAgIG9yIGxpbWl0ID4gMTAwCiAgICAgICAgICAgIG9yIHRvdGFsIDwgMAogICAgICAgICAgICBvciB0b3RhbCA+IDEwXzAwMAogICAgICAgICAgICBvciAoZXhwZWN0ZWRfdG90YWwgaXMgbm90IE5vbmUgYW5kIHRvdGFsICE9IGV4cGVjdGVkX3RvdGFsKQogICAgICAgICk6CiAgICAgICAgICAgIHJhaXNlIEJhY2t1cE9yYWNsZUVycm9yKCJiZWhhdmlvciBvcmFjbGUgaW52ZW50b3J5IGlzIGludmFsaWQiKQogICAgICAgIGV4cGVjdGVkX3RvdGFsID0gdG90YWwKICAgICAgICBleHBlY3RlZF9vZmZzZXQgKz0gY291bnQKICAgICAgICBmb3IgaXRlbSBpbiBkcmF3ZXJzOgogICAgICAgICAgICBpZiBub3QgaXNpbnN0YW5jZShpdGVtLCBNYXBwaW5nKToKICAgICAgICAgICAgICAgIHJhaXNlIEJhY2t1cE9yYWNsZUVycm9yKCJiZWhhdmlvciBvcmFjbGUgaW52ZW50b3J5IGlzIGludmFsaWQiKQogICAgICAgICAgICBjYW5kaWRhdGUgPSBpdGVtLmdldCgiZHJhd2VyX2lkIikgb3IgaXRlbS5nZXQoImlkIikKICAgICAgICAgICAgaWYgbm90IGlzaW5zdGFuY2UoY2FuZGlkYXRlLCBzdHIpIG9yIG5vdCBjYW5kaWRhdGUgb3IgY2FuZGlkYXRlIGluIGZvdW5kOgogICAgICAgICAgICAgICAgcmFpc2UgQmFja3VwT3JhY2xlRXJyb3IoImJlaGF2aW9yIG9yYWNsZSBpbnZlbnRvcnkgaXMgaW52YWxpZCIpCiAgICAgICAgICAgIGZvdW5kLmFkZChjYW5kaWRhdGUpCiAgICAgICAgaWYgcGFnZV9udW1iZXIgPj0gOTk6CiAgICAgICAgICAgIHJhaXNlIEJhY2t1cE9yYWNsZUVycm9yKCJiZWhhdmlvciBvcmFjbGUgaW52ZW50b3J5IGV4Y2VlZGVkIGl0cyBib3VuZCIpCiAgICBpZiBleHBlY3RlZF90b3RhbCBpcyBOb25lIG9yIGxlbihmb3VuZCkgIT0gZXhwZWN0ZWRfdG90YWw6CiAgICAgICAgcmFpc2UgQmFja3VwT3JhY2xlRXJyb3IoImJlaGF2aW9yIG9yYWNsZSBpbnZlbnRvcnkgaXMgaW5jb21wbGV0ZSIpCiAgICBpZiBkcmF3ZXJfaWQgaW4gZm91bmQ6CiAgICAgICAgcmFpc2UgQmFja3VwT3JhY2xlRXJyb3IoImJlaGF2aW9yIG9yYWNsZSBjbGVhbnVwIGFic2VuY2UgZmFpbGVkIikKCgoKZGVmIHZhbGlkYXRlX2dvdmVybmVkX3dyaXRlcl9jaGVjayhyZXN1bHQ6IE1hcHBpbmdbc3RyLCBvYmplY3RdKSAtPiBOb25lOgogICAgIiIiUmVxdWlyZSB0aGUgc2NvcGVkIHdyaXRlcidzIGNvbXBsZXRlIHZhbHVlLWZyZWUgcmVjb3ZlcnkgcmVzdWx0LiIiIgogICAgaWYgcmVzdWx0ICE9IHsKICAgICAgICAic3VjY2VzcyI6IFRydWUsCiAgICAgICAgImNoZWNrcyI6IFsiY3JlYXRlZCIsICJyZWFkIiwgInNjb3BlIiwgImRlbGV0ZWQiLCAiYWJzZW50Il0sCiAgICB9IG9yIHJlc3VsdC5nZXQoInN1Y2Nlc3MiKSBpcyBub3QgVHJ1ZToKICAgICAgICByYWlzZSBCYWNrdXBPcmFjbGVFcnJvcigic2NvcGVkIHdyaXRlciByZWNvdmVyeSBjaGVjayBpcyBpbmNvbXBsZXRlIikKCgpkZWYgcnVuX2dvdmVybmVkX3dyaXRlcl9jaGVjayh0b2tlbjogc3RyKSAtPiBOb25lOgogICAgIiIiQ2FsbCB0aGUgc2luZ2xlIGludGVybmFsIHJlY292ZXJ5IG9wZXJhdGlvbiB3aXRob3V0IGNhbGxlciBkYXRhLiIiIgogICAgaWYgbm90IHRva2VuIG9yIG5vdCB0b2tlbi5pc2FzY2lpKCkgb3Igbm90IHRva2VuLmlzcHJpbnRhYmxlKCk6CiAgICAgICAgcmFpc2UgQmFja3VwT3JhY2xlRXJyb3IoImJhY2t1cCB3cml0ZXIgY3JlZGVudGlhbCBpcyBpbnZhbGlkIikKICAgIGVuZHBvaW50ID0gImh0dHA6Ly9tZW1wYWxhY2U6ODc2NS9pbnRlcm5hbC9iYWNrdXAtd3JpdGVyLWNoZWNrIgogICAgb3BlcmF0aW9uID0gcmVxdWVzdC5SZXF1ZXN0KAogICAgICAgIGVuZHBvaW50LCBkYXRhPWIiIiwgaGVhZGVycz17IkF1dGhvcml6YXRpb24iOiAiQmVhcmVyICIgKyB0b2tlbn0sCiAgICAgICAgbWV0aG9kPSJQT1NUIiwKICAgICkKICAgIHRyeToKICAgICAgICAjIE5ldmVyIGZvcndhcmQgdGhlIGRlZGljYXRlZCBiZWFyZXIgdG8gYW5vdGhlciBVUkwgYWZ0ZXIgYSByZWRpcmVjdC4KICAgICAgICBjbGFzcyBOb1JlZGlyZWN0KHJlcXVlc3QuSFRUUFJlZGlyZWN0SGFuZGxlcik6CiAgICAgICAgICAgIGRlZiByZWRpcmVjdF9yZXF1ZXN0KHNlbGYsICphcmdzLCAqKmt3YXJncyk6CiAgICAgICAgICAgICAgICByZXR1cm4gTm9uZQoKICAgICAgICBvcGVuZXIgPSByZXF1ZXN0LmJ1aWxkX29wZW5lcihyZXF1ZXN0LlByb3h5SGFuZGxlcih7fSksIE5vUmVkaXJlY3QoKSkKICAgICAgICB3aXRoIG9wZW5lci5vcGVuKG9wZXJhdGlvbiwgdGltZW91dD02MCkgYXMgcmVzcG9uc2U6CiAgICAgICAgICAgIGlmIHJlc3BvbnNlLnN0YXR1cyAhPSAyMDA6CiAgICAgICAgICAgICAgICByYWlzZSBCYWNrdXBPcmFjbGVFcnJvcigidGhlIGludGVybmFsIHdyaXRlciBjaGVjayBmYWlsZWQiKQogICAgICAgICAgICByYXcgPSByZXNwb25zZS5yZWFkKDQwOTcpCiAgICAgICAgaWYgbGVuKHJhdykgPiA0MDk2OgogICAgICAgICAgICByYWlzZSBCYWNrdXBPcmFjbGVFcnJvcigid3JpdGVyIGNoZWNrIGV2aWRlbmNlIGV4Y2VlZGVkIGl0cyBib3VuZCIpCiAgICAgICAgcmVzdWx0ID0ganNvbi5sb2FkcyhyYXcpCiAgICBleGNlcHQgKE9TRXJyb3IsIFZhbHVlRXJyb3IpOgogICAgICAgIHJhaXNlIEJhY2t1cE9yYWNsZUVycm9yKCJ0aGUgaW50ZXJuYWwgd3JpdGVyIGNoZWNrIGNvdWxkIG5vdCBiZSB2ZXJpZmllZCIpIGZyb20gTm9uZQogICAgaWYgbm90IGlzaW5zdGFuY2UocmVzdWx0LCBNYXBwaW5nKToKICAgICAgICByYWlzZSBCYWNrdXBPcmFjbGVFcnJvcigid3JpdGVyIGNoZWNrIGV2aWRlbmNlIGlzIGludmFsaWQiKQogICAgdmFsaWRhdGVfZ292ZXJuZWRfd3JpdGVyX2NoZWNrKHJlc3VsdCkKCgpkZWYgcmVxdWlyZV9mcm96ZW5fZ292ZXJuYW5jZV9ncmFwaChyb290OiBQYXRoLCAqLCBzY3JhdGNoOiBQYXRoKSAtPiBOb25lOgogICAgIiIiVmFsaWRhdGUgdGhlIG5hdGl2ZSBncmFwaCBhbmQgam91cm5hbCBmcm9tIGEgd3JpdGFibGUgc2NyYXRjaCBjb3B5LiIiIgogICAgbmFtZSA9ICJrbm93bGVkZ2VfZ3JhcGguc3FsaXRlMyIKICAgIHNvdXJjZSA9IHJvb3QgLyBuYW1lCiAgICBpZiBub3Qgc291cmNlLmlzX2ZpbGUoKSBvciBzb3VyY2UuaXNfc3ltbGluaygpOgogICAgICAgIHJhaXNlIEJhY2t1cE9yYWNsZUVycm9yKCJuYXRpdmUgZ292ZXJuYW5jZSBncmFwaCBpcyBtaXNzaW5nIG9yIHVuc2FmZSIpCiAgICB0cnk6CiAgICAgICAgd2l0aCB0ZW1wZmlsZS5UZW1wb3JhcnlEaXJlY3RvcnkoZGlyPXNjcmF0Y2gpIGFzIHdvcms6CiAgICAgICAgICAgIGNvcGllZCA9IFBhdGgod29yaykgLyBuYW1lCiAgICAgICAgICAgIGZvciBzdWZmaXggaW4gKCIiLCAiLXdhbCIsICItc2htIiwgIi1qb3VybmFsIik6CiAgICAgICAgICAgICAgICBwYXRoID0gcm9vdCAvIChuYW1lICsgc3VmZml4KQogICAgICAgICAgICAgICAgaWYgcGF0aC5pc19zeW1saW5rKCkgb3IgKHBhdGguZXhpc3RzKCkgYW5kIG5vdCBwYXRoLmlzX2ZpbGUoKSk6CiAgICAgICAgICAgICAgICAgICAgcmFpc2UgQmFja3VwT3JhY2xlRXJyb3IoIm5hdGl2ZSBncmFwaCBqb3VybmFsIGlzIHVuc2FmZSIpCiAgICAgICAgICAgICAgICBpZiBwYXRoLmlzX2ZpbGUoKToKICAgICAgICAgICAgICAgICAgICBzaHV0aWwuY29weWZpbGUocGF0aCwgUGF0aCh3b3JrKSAvIHBhdGgubmFtZSkKICAgICAgICAgICAgd2l0aCBjbG9zaW5nKHNxbGl0ZTMuY29ubmVjdChjb3BpZWQsIHRpbWVvdXQ9NSkpIGFzIGNvbm5lY3Rpb246CiAgICAgICAgICAgICAgICBpZiBjb25uZWN0aW9uLmV4ZWN1dGUoIlBSQUdNQSBpbnRlZ3JpdHlfY2hlY2siKS5mZXRjaGFsbCgpICE9IFsoIm9rIiwpXToKICAgICAgICAgICAgICAgICAgICByYWlzZSBCYWNrdXBPcmFjbGVFcnJvcigibmF0aXZlIGdvdmVybmFuY2UgZ3JhcGggaW50ZWdyaXR5IGZhaWxlZCIpCiAgICAgICAgICAgICAgICBmb3IgZGlyZWN0aW9uIGluICgic3ViamVjdCIsICJvYmplY3QiKToKICAgICAgICAgICAgICAgICAgICBpbmRleGVkID0gY29ubmVjdGlvbi5leGVjdXRlKGYiUFJBR01BIGluZGV4X2luZm8oaWR4X3RyaXBsZXNfe2RpcmVjdGlvbn0pIikuZmV0Y2hhbGwoKQogICAgICAgICAgICAgICAgICAgIGlmIFtyb3dbMl0gZm9yIHJvdyBpbiBpbmRleGVkXSAhPSBbZGlyZWN0aW9uXToKICAgICAgICAgICAgICAgICAgICAgICAgcmFpc2UgQmFja3VwT3JhY2xlRXJyb3IoIm5hdGl2ZSBncmFwaCBlbmRwb2ludCBpbmRleCBpcyBtaXNzaW5nIikKICAgICAgICAgICAgICAgIHBlbmRpbmcgPSBjb25uZWN0aW9uLmV4ZWN1dGUoIiIiCiAgICAgICAgICAgICAgICAgICAgU0VMRUNUIDEgRlJPTSBzb2xpZHN0YXRzX2RyYXdlcl9pbnRlbnQKICAgICAgICAgICAgICAgICAgICBVTklPTiBBTEwgU0VMRUNUIDEgRlJPTSBzb2xpZHN0YXRzX2N1cmF0b3JfYXVkaXQgV0hFUkUgc3RhdHVzID0gJ3BlbmRpbmcnCiAgICAgICAgICAgICAgICAgICAgVU5JT04gQUxMIFNFTEVDVCAxIEZST00gc29saWRzdGF0c19iYWNrdXBfcHJvYmVfaW50ZW50CiAgICAgICAgICAgICAgICAgICAgTElNSVQgMQogICAgICAgICAgICAgICAgIiIiKS5mZXRjaG9uZSgpCiAgICAgICAgICAgICAgICBpZiBwZW5kaW5nOgogICAgICAgICAgICAgICAgICAgIHJhaXNlIEJhY2t1cE9yYWNsZUVycm9yKCJmcm96ZW4gcGFja2FnZSBjb250YWlucyB1bnJlc29sdmVkIHdyaXRlciBvcGVyYXRpb25zIikKICAgIGV4Y2VwdCAoT1NFcnJvciwgc3FsaXRlMy5FcnJvcik6CiAgICAgICAgcmFpc2UgQmFja3VwT3JhY2xlRXJyb3IoImZyb3plbiBuYXRpdmUgZ3JhcGggY291bGQgbm90IGJlIHZlcmlmaWVkIikgZnJvbSBOb25lCg==
 ---
 # The native sidecar owns writer quiescence and restoration across both
 # AWS-only transfer stages. Keep this schedule suspended until live proof.
@@ -79,7 +79,10 @@ spec:
                   from urllib import parse, request
 
                   sys.path.insert(0, "/opt/solidstats-memory-oracle")
-                  from solidstats_memory_backup_oracle import require_active_backup_alias
+                  from solidstats_memory_backup_oracle import (
+                      require_active_backup_alias,
+                      require_frozen_governance_graph,
+                  )
 
                   work = Path("/work")
                   upload = work / "upload"
@@ -259,6 +262,7 @@ spec:
                               raise RuntimeError("writer quiescence timed out")
 
                           metadata_root = Path("/metadata/palace")
+                          require_frozen_governance_graph(metadata_root, scratch=work)
                           metadata_source_before_sha256 = canonical_tree_digest(
                               metadata_root
                           )
@@ -521,13 +525,11 @@ spec:
                   import sys
                   import tarfile
                   import time
-                  from urllib import request
 
                   sys.path.insert(0, "/opt/solidstats-memory-oracle")
                   from solidstats_memory_backup_oracle import (
-                      tool_data,
-                      validate_delete_result,
-                      validate_not_found_result,
+                      require_frozen_governance_graph,
+                      run_governed_writer_check,
                   )
 
                   work = Path("/work")
@@ -612,6 +614,7 @@ spec:
                       archive.extractall(extracted, filter="data")
                   if canonical_tree_digest(extracted / "palace") != archive_digest:
                       raise RuntimeError("extracted archive digest mismatch")
+                  require_frozen_governance_graph(extracted / "palace", scratch=work)
                   shutil.rmtree(extracted)
                   members = manifest.get("members", {})
                   if members != {
@@ -631,67 +634,7 @@ spec:
                       time.sleep(1)
                   else:
                       raise RuntimeError("writer restoration was not confirmed")
-                  mcp_url = "http://mempalace:8765/mcp"
-                  token = os.environ["MEMPALACE_MCP_HTTP_TOKEN"]
-                  next_id = 1
-                  session = None
-
-                  def mcp(method, params, *, allow_tool_error=False):
-                      global next_id, session
-                      body = json.dumps({
-                          "jsonrpc": "2.0", "id": next_id,
-                          "method": method, "params": params,
-                      }, separators=(",", ":")).encode()
-                      headers = {
-                          "Authorization": "Bearer " + token,
-                          "Content-Type": "application/json",
-                          "Accept": "application/json, text/event-stream",
-                      }
-                      if session:
-                          headers["Mcp-Session-Id"] = session
-                          headers["MCP-Protocol-Version"] = "2025-06-18"
-                      operation = request.Request(mcp_url, body, headers, method="POST")
-                      with request.urlopen(operation, timeout=30) as response:
-                          raw = response.read(1024 * 1024)
-                          session = session or response.headers.get("Mcp-Session-Id")
-                      if raw.startswith(b"data:"):
-                          raw = next(line[5:].strip() for line in raw.splitlines() if line.startswith(b"data:"))
-                      payload = json.loads(raw)
-                      if payload.get("id") != next_id or "error" in payload:
-                          raise RuntimeError("behavior oracle MCP call failed")
-                      next_id += 1
-                      result = payload["result"]
-                      if not isinstance(result, dict) or (
-                          result.get("isError") is True and not allow_tool_error
-                      ):
-                          raise RuntimeError("behavior oracle MCP tool call failed")
-                      return result
-
-                  initialized = mcp("initialize", {
-                      "protocolVersion": "2025-06-18", "capabilities": {},
-                      "clientInfo": {"name": "backup-oracle", "version": "1"},
-                  })
-                  if initialized.get("protocolVersion") != "2025-06-18":
-                      raise RuntimeError("behavior oracle negotiation failed")
-                  marker = "phase21-backup-oracle:" + os.environ["POD_NAME"]
-                  created = mcp("tools/call", {"name": "mempalace_add_drawer", "arguments": {
-                      "wing": "infrastructure", "room": "migrations",
-                      "content": marker, "added_by": "backup-oracle",
-                  }})
-                  structured = tool_data(created)
-                  drawer_id = structured.get("drawer_id") or structured.get("id")
-                  if not drawer_id:
-                      raise RuntimeError("behavior oracle capture failed")
-                  read_back = tool_data(mcp("tools/call", {"name": "mempalace_get_drawer", "arguments": {"drawer_id": drawer_id}}))
-                  if read_back.get("content") != marker:
-                      raise RuntimeError("behavior oracle read-after-write failed")
-                  deleted = tool_data(mcp("tools/call", {"name": "mempalace_delete_drawer", "arguments": {"drawer_id": drawer_id}}))
-                  validate_delete_result(deleted, drawer_id=drawer_id)
-                  absent = tool_data(mcp("tools/call", {
-                      "name": "mempalace_get_drawer",
-                      "arguments": {"drawer_id": drawer_id},
-                  }))
-                  validate_not_found_result(absent, drawer_id=drawer_id)
+                  run_governed_writer_check(os.environ["SOLIDSTATS_BACKUP_PROBE_TOKEN"])
                   print("PASS: writer-restored=pass", flush=True)
                   print("PASS: behavior-oracle=pass", flush=True)
                   print("PASS: metadata-sha256=" + archive_digest, flush=True)
@@ -704,15 +647,11 @@ spec:
                   print("PASS: downloaded=pass", flush=True)
                   print("PASS: checksums-rechecked=pass", flush=True)
               env:
-                - name: POD_NAME
-                  valueFrom:
-                    fieldRef:
-                      fieldPath: metadata.name
-                - name: MEMPALACE_MCP_HTTP_TOKEN
+                - name: SOLIDSTATS_BACKUP_PROBE_TOKEN
                   valueFrom:
                     secretKeyRef:
-                      name: mempalace-runtime
-                      key: MEMPALACE_MCP_HTTP_TOKEN
+                      name: solidstats-memory-backup-probe
+                      key: SOLIDSTATS_BACKUP_PROBE_TOKEN
               resources:
                 requests:
                   cpu: 50m

@@ -8,8 +8,14 @@ https://github.com/MemPalace/mempalace/blob/v3.11.0/mempalace/mcp_server/tools_w
 
 from __future__ import annotations
 
+from contextlib import closing
 import json
+from pathlib import Path
+import shutil
+import sqlite3
+import tempfile
 from typing import Iterable, Mapping
+from urllib import request
 
 
 class BackupOracleError(ValueError):
@@ -130,3 +136,77 @@ def require_exact_absence(
         raise BackupOracleError("behavior oracle inventory is incomplete")
     if drawer_id in found:
         raise BackupOracleError("behavior oracle cleanup absence failed")
+
+
+
+def validate_governed_writer_check(result: Mapping[str, object]) -> None:
+    """Require the scoped writer's complete value-free recovery result."""
+    if result != {
+        "success": True,
+        "checks": ["created", "read", "scope", "deleted", "absent"],
+    } or result.get("success") is not True:
+        raise BackupOracleError("scoped writer recovery check is incomplete")
+
+
+def run_governed_writer_check(token: str) -> None:
+    """Call the single internal recovery operation without caller data."""
+    if not token or not token.isascii() or not token.isprintable():
+        raise BackupOracleError("backup writer credential is invalid")
+    endpoint = "http://mempalace:8765/internal/backup-writer-check"
+    operation = request.Request(
+        endpoint, data=b"", headers={"Authorization": "Bearer " + token},
+        method="POST",
+    )
+    try:
+        # Never forward the dedicated bearer to another URL after a redirect.
+        class NoRedirect(request.HTTPRedirectHandler):
+            def redirect_request(self, *args, **kwargs):
+                return None
+
+        opener = request.build_opener(request.ProxyHandler({}), NoRedirect())
+        with opener.open(operation, timeout=60) as response:
+            if response.status != 200:
+                raise BackupOracleError("the internal writer check failed")
+            raw = response.read(4097)
+        if len(raw) > 4096:
+            raise BackupOracleError("writer check evidence exceeded its bound")
+        result = json.loads(raw)
+    except (OSError, ValueError):
+        raise BackupOracleError("the internal writer check could not be verified") from None
+    if not isinstance(result, Mapping):
+        raise BackupOracleError("writer check evidence is invalid")
+    validate_governed_writer_check(result)
+
+
+def require_frozen_governance_graph(root: Path, *, scratch: Path) -> None:
+    """Validate the native graph and journal from a writable scratch copy."""
+    name = "knowledge_graph.sqlite3"
+    source = root / name
+    if not source.is_file() or source.is_symlink():
+        raise BackupOracleError("native governance graph is missing or unsafe")
+    try:
+        with tempfile.TemporaryDirectory(dir=scratch) as work:
+            copied = Path(work) / name
+            for suffix in ("", "-wal", "-shm", "-journal"):
+                path = root / (name + suffix)
+                if path.is_symlink() or (path.exists() and not path.is_file()):
+                    raise BackupOracleError("native graph journal is unsafe")
+                if path.is_file():
+                    shutil.copyfile(path, Path(work) / path.name)
+            with closing(sqlite3.connect(copied, timeout=5)) as connection:
+                if connection.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+                    raise BackupOracleError("native governance graph integrity failed")
+                for direction in ("subject", "object"):
+                    indexed = connection.execute(f"PRAGMA index_info(idx_triples_{direction})").fetchall()
+                    if [row[2] for row in indexed] != [direction]:
+                        raise BackupOracleError("native graph endpoint index is missing")
+                pending = connection.execute("""
+                    SELECT 1 FROM solidstats_drawer_intent
+                    UNION ALL SELECT 1 FROM solidstats_curator_audit WHERE status = 'pending'
+                    UNION ALL SELECT 1 FROM solidstats_backup_probe_intent
+                    LIMIT 1
+                """).fetchone()
+                if pending:
+                    raise BackupOracleError("frozen package contains unresolved writer operations")
+    except (OSError, sqlite3.Error):
+        raise BackupOracleError("frozen native graph could not be verified") from None

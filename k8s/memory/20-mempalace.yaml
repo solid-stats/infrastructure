@@ -178,6 +178,11 @@ spec:
               value: "1"
             - name: SOLIDSTATS_GOVERNANCE_SHA256
               value: "a78a9c5101633f00f55da8657b2a96d065a88cbe5ce01b3dd97f297e2cc43c40"
+            - name: SOLIDSTATS_BACKUP_PROBE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: solidstats-memory-backup-probe
+                  key: SOLIDSTATS_BACKUP_PROBE_TOKEN
             - name: MEMPALACE_MCP_HTTP_TOKEN
               valueFrom:
                 secretKeyRef:

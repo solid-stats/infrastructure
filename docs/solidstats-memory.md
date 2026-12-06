@@ -120,7 +120,128 @@ cross-backend record mapping is correct.
 11. Deploy, restore in isolation, validate, cut over `/solidstats/mcp`, and then
     register only the `solidstats_memory` MCP client.
 
-## Recall and Capture Contract
+## Governed SolidStats writer
+
+This section applies after current scoped-server acceptance. The Phase 21
+cutover and curator transcripts remain historical. Both modes use the same
+`solidstats_memory` registration and interactive bearer.
+
+### Interactive wire contract
+
+The scoped server exposes exactly these tools through the native MCP transport.
+
+| Tool | Scope |
+| --- | --- |
+| `mempalace_search` | Bounded thematic project search |
+| `mempalace_list_rooms` | Project room counts with an optional exact wing |
+| `mempalace_list_drawers` | Paginated project listing |
+| `mempalace_get_drawer` | Exact logical ID with an opaque `revision` |
+| `mempalace_check_duplicate` | Bounded current project duplicate candidates |
+| `mempalace_add_drawer` | Exact canonical active wing, room and content |
+| `solidstats_edit_drawer_content` | Revision-checked content edit |
+| `solidstats_get_drawer_links` | Paginated links by exact ID |
+| `solidstats_change_drawer_link` | Revision-checked link change |
+
+The writer constrains new records to `frontend`, `backend`, `fetcher`,
+`devops`, or `common` and the six active rooms in the managed contract.
+It preserves the native read payloads. Treat `revision` as an opaque token and
+re-read the record on `revision_conflict`. A failed or ambiguous write
+requires exact verification before retrying. An edit that cannot preserve its
+physical chunk layout is rejected before writing. File provenance stays in the
+drawer content. The shared bearer grants no actor identity.
+
+The link change takes `source_drawer_id`, `expected_revision`, `relation_type`,
+`target_drawer_id`, and `action` equal to `add` or `retire`. An `add` also
+takes a single-line `explanation`. A link lookup returns `incoming`,
+`outgoing`, and `next_offset`. Each returned edge includes its exact
+source and target logical IDs, type, and explanation read from the active
+owning drawer. Use `next_offset` until it is null. A lowercase relation type
+starts with a letter and may include digits and underscores.
+
+An archive target needs exact repository ownership and a current primary
+source locator in the explanation, using
+`solid-stats/<repository>@<ref>:<relative-path>`. Repository-bound archives
+identify the archive owner. A shared role wing requires an unambiguous owner
+in the source drawer's `Sources:` block. Verify the locator against current
+primary evidence before calling the tool. Missing projections or unresolved
+endpoints fail the exact link check.
+
+### Private curator approval
+
+An authorized operator uses the existing restricted pod-exec route to the
+writer UID. The writer exposes its local socket at
+`/tmp/solidstats-curator.sock` with mode `0600` and verifies the peer UID.
+
+Submit the approved payload `{"approval_digest": "...", "actions": [...]}`.
+Each action includes `action`, `drawer_id`, `expected_revision`, `reason`,
+and `retire`. A `relocate` also includes `destination` with exact
+`wing` and `room`. Relocation preserves valid links. Retire a link that
+would prevent a relocation under its own verified change before approving
+the move. For `invalidate` and `delete`, enumerate every incident edge
+in `retire` with `source_drawer_id`, `expected_revision`, `relation_type`,
+and `target_drawer_id`. Archive actions are denied.
+
+The SHA-256 digest covers the normalized action array. Sort actions by
+`drawer_id`, and sort each retirement list by source ID, relation type and
+target ID. Encode JSON with sorted object keys, ASCII escapes and compact
+separators. The digest binds the reviewed scope and reason. Approval comes
+through the operator channel, independently of the digest.
+
+From the already authorized operator environment, submit the retained approved
+batch on standard input.
+
+```sh
+kubectl -n solidstats-memory exec -i deploy/mempalace -c mempalace -- \
+  python3 -B /opt/solidstats-governance/solidstats_memory_governance.py \
+  --curator-apply < approved-batch.json
+```
+
+Verify the exact action and both link directions. The writer records a
+value-free audit and resumes only the approved unfinished steps. Check the
+current drawer and audit state after an interrupted response before asking
+for any new approval. A completed digest cannot be replayed.
+
+### Backup and rollout
+
+Provision the distinct `solidstats-memory-backup-probe` Secret with key
+`SOLIDSTATS_BACKUP_PROBE_TOKEN` through the operator's secret channel
+before rollout. The internal endpoint accepts only a bodyless
+`POST /internal/backup-writer-check` from the existing backup Job path
+with that bearer. It generates and verifies its own `devops/uat-<nonce>`
+fixture, then verifies exact deletion and absence. Evidence is value-free.
+The Job retains the `writer-restored=pass` and `behavior-oracle=pass`
+markers. Validate the frozen native graph from the SQLite file and any
+journal sidecars using a private scratch copy, with both endpoint indexes
+present and no unfinished writer operation.
+
+The renderer embeds the writer source and matching SHA-256 in
+`20-mempalace.yaml` and embeds the backup oracle in `40-backup.yaml`.
+The writer verifies its digest and the native v3.11.0 dispatch and graph
+seams before serving. Keep the one-replica `Recreate` deployment, the current
+pinned OCI image and model cache, the active collection alias, and both
+backup templates suspended under the shared host coordinator.
+
+1. Complete pinned-image isolated acceptance, a paired restore into a new
+   physical collection and local metadata volume without an alias, and
+   independent code, security and full affected-policy review.
+2. Quiesce writes through the coordinator. Verify a fresh recovery package,
+   the actual rendered overlay, the compatible writer and Job template
+   digests, and the dedicated backup identity binding.
+3. Stage the scoped writer and revised suspended Job together under the
+   existing shared host lock. Verify direct server tool equality, native
+   authentication and private boundaries, then observe an actual recurring
+   backup cycle including exact fixture cleanup.
+4. Move the Codex registration to the governed allowlist and verify it in a
+   fresh session. Publish the release and synchronize the consumer contract
+   after the runtime and client gates pass.
+
+If a gate fails before scoped writes open, fence writes and restore the
+previous immutable writer, Job and client pair with the reviewed inputs.
+After scoped writes begin, recover the governed writer and paired data in
+place to preserve new records, links and archive bytes. Keep the activated
+client policy and backup oracle compatible with the active writer.
+
+## Historical Phase 21 Recall and Capture Contract
 
 Recall is wing-scoped and budgeted. On semantic miss, list drawers and fetch the
 selected drawer in full. Semantic tunnels, KG mirroring, diary journaling, plan
@@ -139,7 +260,7 @@ manifest, and checksums under `backups/solidstats-memory/`. Restore always targe
 an isolated collection and is verified before any active alias or client changes.
 Legacy KG and tunnel deletion requires a separate exact-ID approval.
 
-### Recovery and final seal
+### Historical Phase 21 recovery and final seal
 
 Recovery is fail-closed and uses the same authenticated MCP behavior probe
 after every disruption. Run the stages against the accepted `CLIENT_ADDED`
@@ -201,8 +322,8 @@ are verified. Secret values never enter this repository or planning artifacts.
 The approved unified-memory migration shares the existing private Qdrant process
 with personal/global memory. Collection-scoped credentials, exact namespace and
 pod policies, separate PVCs and identities, and separate recovery packages
-preserve the palace boundary. The client contract and `solidstats_memory` name
-are unchanged. VocalClub remains outside this deployment. See [unified
+preserve the palace boundary. The client registration remains
+`solidstats_memory`. VocalClub remains outside this deployment. See [unified
 memory](unified-memory.md) for the source renderer, shared host coordinator and
 fresh acceptance gates.
 

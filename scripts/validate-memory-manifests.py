@@ -195,6 +195,7 @@ def require_mempalace_governance(docs: dict[str, str], deployment: str) -> None:
         f'name: SOLIDSTATS_GOVERNANCE_SHA256\n              value: "{digest}"',
         "name: governance\n              mountPath: /opt/solidstats-governance\n              readOnly: true",
         "name: mempalace-governance\n            defaultMode: 0444",
+        "name: SOLIDSTATS_BACKUP_PROBE_TOKEN\n              valueFrom:\n                secretKeyRef:\n                  name: solidstats-memory-backup-probe\n                  key: SOLIDSTATS_BACKUP_PROBE_TOKEN",
     ):
         require(writer.count(required) == 1, f"Scoped writer binding is missing or ambiguous: {required.splitlines()[0]}")
 
@@ -339,8 +340,12 @@ def require_backup_monitoring_contract(docs: dict[str, str]) -> None:
     require(
         "ConfigMap/solidstats-memory-backup-oracle" in docs
         and "from solidstats_memory_backup_oracle import (" in backup
-        and "validate_delete_result(deleted, drawer_id=drawer_id)" in backup
-        and "validate_not_found_result(absent, drawer_id=drawer_id)" in backup,
+        and 'run_governed_writer_check(os.environ["SOLIDSTATS_BACKUP_PROBE_TOKEN"])' in backup
+        and backup.count("require_frozen_governance_graph(") == 2
+        and "name: solidstats-memory-backup-probe" in backup
+        and "MEMPALACE_MCP_HTTP_TOKEN" not in backup
+        and "mempalace_delete_drawer" not in backup
+        and "mempalace_add_drawer" not in backup,
         "backup behavior oracle contract differs",
     )
     require(

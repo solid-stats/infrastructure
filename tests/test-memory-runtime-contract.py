@@ -15,6 +15,7 @@ import json
 import shutil
 import signal
 import subprocess
+import sqlite3
 import tempfile
 import tarfile
 import time
@@ -87,6 +88,44 @@ class CheckedInMemoryConfigContractTests(unittest.TestCase):
                        {"deleted_ids": []}, {"chunks_deleted": True}, {"chunks_deleted": 2}):
             with self.subTest(change=change), self.assertRaises(BACKUP_ORACLE.BackupOracleError):
                 BACKUP_ORACLE.validate_delete_result({**exact, **change}, drawer_id=drawer_id)
+
+    def test_governed_backup_requires_exact_value_free_proof(self) -> None:
+        checks = ["created", "read", "scope", "deleted", "absent"]
+        BACKUP_ORACLE.validate_governed_writer_check({"success": True, "checks": checks})
+        for result in (
+            {"success": 1, "checks": checks},
+            {"success": False, "checks": checks},
+            {"success": True, "checks": checks[:-1]},
+            {"success": True, "checks": checks, "drawer_id": "unnecessary-disclosure"},
+        ):
+            with self.assertRaises(BACKUP_ORACLE.BackupOracleError):
+                BACKUP_ORACLE.validate_governed_writer_check(result)
+
+    def test_frozen_graph_check_reads_wal_and_refuses_pending_recovery(self) -> None:
+        with tempfile.TemporaryDirectory() as work:
+            scratch = Path(work)
+            frozen = scratch / "palace"
+            frozen.mkdir()
+            path = frozen / "knowledge_graph.sqlite3"
+            connection = sqlite3.connect(path)
+            self.addCleanup(connection.close)
+            connection.executescript("""
+                PRAGMA journal_mode=WAL;
+                CREATE TABLE triples (subject TEXT, object TEXT);
+                CREATE INDEX idx_triples_subject ON triples(subject);
+                CREATE INDEX idx_triples_object ON triples(object);
+                CREATE TABLE solidstats_drawer_intent (id TEXT);
+                CREATE TABLE solidstats_curator_audit (status TEXT);
+                CREATE TABLE solidstats_backup_probe_intent (id TEXT);
+                INSERT INTO solidstats_drawer_intent VALUES ('synthetic');
+            """)
+            self.assertTrue(path.with_name(path.name + "-wal").is_file())
+            with self.assertRaisesRegex(BACKUP_ORACLE.BackupOracleError, "unresolved"):
+                BACKUP_ORACLE.require_frozen_governance_graph(frozen, scratch=scratch)
+            connection.execute("DELETE FROM solidstats_drawer_intent")
+            connection.commit()
+            BACKUP_ORACLE.require_frozen_governance_graph(frozen, scratch=scratch)
+            connection.close()
 
     def test_backup_source_must_own_the_active_runtime_alias(self) -> None:
         valid = {"result": {"aliases": [{"collection_name": "active", "alias_name": "runtime"}]}}
@@ -479,7 +518,17 @@ class CheckedInMemoryConfigContractTests(unittest.TestCase):
         self.assertEqual(
             init_env["HF_HOME"]["value"], "/data/palace/.cache/huggingface"
         )
-        self.assertEqual(container["command"], ["mempalace-mcp"])
+        self.assertEqual(
+            container["command"],
+            ["python3", "-B", "/opt/solidstats-governance/solidstats_memory_governance.py"],
+        )
+        mounted = next(document for document in documents
+                       if document["metadata"]["name"] == "mempalace-governance")
+        binding = mounted["binaryData"]["solidstats_memory_governance.py"]
+        governance = (ROOT / "scripts" / "solidstats_memory_governance.py").read_bytes()
+        self.assertEqual(base64.b64decode(binding), governance)
+        self.assertEqual(deployment["spec"]["replicas"], 1)
+        self.assertEqual(deployment["spec"]["strategy"], {"type": "Recreate"})
         self.assertEqual(
             container["args"],
             [
@@ -498,6 +547,12 @@ class CheckedInMemoryConfigContractTests(unittest.TestCase):
         main_env = {entry["name"]: entry for entry in container["env"]}
         self.assertEqual(main_env["MEMPALACE_EMBEDDING_MODEL"]["value"], "embeddinggemma")
         self.assertEqual(main_env["HF_HUB_OFFLINE"]["value"], "1")
+        self.assertEqual(main_env["SOLIDSTATS_GOVERNANCE_SHA256"]["value"],
+                         hashlib.sha256(governance).hexdigest())
+        self.assertEqual(main_env["SOLIDSTATS_BACKUP_PROBE_TOKEN"]["valueFrom"]["secretKeyRef"], {
+            "name": "solidstats-memory-backup-probe", "key": "SOLIDSTATS_BACKUP_PROBE_TOKEN",
+        })
+        self.assertNotIn("SOLIDSTATS_BACKUP_PROBE_TOKEN", init_env)
         volumes = {
             volume["name"]: volume
             for volume in deployment["spec"]["template"]["spec"]["volumes"]
@@ -1173,12 +1228,12 @@ class MemoryValidatorContractTests(unittest.TestCase):
                 "name: missing-backup-oracle",
             ),
             (
-                "validate_delete_result(deleted, drawer_id=drawer_id)",
-                "validate_delete_result({}, drawer_id=drawer_id)",
+                'run_governed_writer_check(os.environ["SOLIDSTATS_BACKUP_PROBE_TOKEN"])',
+                'run_governed_writer_check(os.environ["MEMPALACE_MCP_HTTP_TOKEN"])',
             ),
             (
-                "validate_not_found_result(absent, drawer_id=drawer_id)",
-                "validate_not_found_result({}, drawer_id=drawer_id)",
+                'require_frozen_governance_graph(extracted / "palace", scratch=work)',
+                'pass',
             ),
         )
         for original, replacement in mutations:

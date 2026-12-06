@@ -118,6 +118,101 @@ backup_class.recover = cleanup
 raise SystemExit(namespace["main"]())
 """
 
+PAIRED_RESTORE = """\
+import hashlib
+import json
+from pathlib import Path
+import sys
+import tarfile
+import tempfile
+
+sys.path.insert(0, "/source")
+from solidstats_memory_backup_oracle import require_frozen_governance_graph
+from unified_memory_recovery import Qdrant, digest, tree_digest
+from mempalace.backends.base import BackendMismatchError, PalaceRef
+from mempalace.backends.qdrant import QdrantBackend, _QdrantConfig
+
+source_namespace, target_namespace = sys.argv[1:]
+original = Path("/frozen/palace")
+destination = Path("/data/palace")
+if destination.exists():
+    raise RuntimeError("Synthetic restore destination must be empty")
+backend = QdrantBackend()
+palace = PalaceRef(id=str(destination), local_path=str(destination))
+url = "http://qdrant:6333"
+source_config = _QdrantConfig(url=url, namespace=source_namespace)
+target_config = _QdrantConfig(url=url, namespace=target_namespace)
+name = "mempalace_drawers"
+original_collection = backend._remote_collection_name(palace=palace, collection_name=name, config=source_config)
+target_collection = backend._remote_collection_name(palace=palace, collection_name=name, config=target_config)
+qdrant = Qdrant(url, "synthetic-isolated")
+existing = {row["name"] for row in qdrant.call("GET", "/collections")["collections"]}
+if existing != {original_collection} or qdrant.call("GET", "/aliases")["aliases"]:
+    raise RuntimeError("Unexpected synthetic collection or alias inventory")
+before = qdrant.fingerprint(original_collection)
+if before["count"] < 2:
+    raise RuntimeError("Restore fixture is incomplete")
+
+with tempfile.TemporaryDirectory() as work:
+    package = Path(work)
+    require_frozen_governance_graph(original, scratch=package)
+    before_tree = tree_digest(original)
+    snapshot_info = qdrant.call("POST", "/collections/" + original_collection + "/snapshots")
+    snapshot = package / "qdrant.snapshot"
+    qdrant.call("GET", "/collections/" + original_collection + "/snapshots/" + snapshot_info["name"], output=snapshot)
+    archive_path = package / "mempalace-metadata.tar"
+    with tarfile.open(archive_path, "w") as archive:
+        archive.add(original, arcname="palace")
+    after_tree = tree_digest(original)
+    members = {item.name: digest(item) for item in (snapshot, archive_path)}
+    manifest = {
+        "schema": "solidstats-memory-recurring-backup/v1",
+        "backup_id": "isolated-governance-fixture",
+        "collection": original_collection,
+        "snapshot": snapshot_info["name"],
+        "writer_replicas": 1,
+        "writer_generation": 1,
+        "writer_pods_sha256": hashlib.sha256(b"isolated-governed-writer").hexdigest(),
+        "metadata_source_before_sha256": before_tree,
+        "metadata_source_after_sha256": after_tree,
+        "metadata_archive_sha256": tree_digest(original),
+        "members": members,
+    }
+    manifest_path = package / "manifest.json"
+    manifest_path.write_text(json.dumps(manifest, separators=(",", ":"), sort_keys=True) + "\\n")
+    checked = dict(members, **{"manifest.json": digest(manifest_path)})
+    sums = package / "SHA256SUMS"
+    sums.write_text("".join(f"{value}  {filename}\\n" for filename, value in sorted(checked.items())))
+    if {item.name for item in package.iterdir()} != {*checked, "SHA256SUMS"}:
+        raise RuntimeError("Synthetic paired package inventory differs")
+    for line in sums.read_text().splitlines():
+        checksum, filename = line.split("  ", 1)
+        if digest(package / filename) != checksum:
+            raise RuntimeError("Synthetic paired package checksum differs")
+    with tarfile.open(archive_path) as archive:
+        archive.extractall(destination.parent, filter="data")
+    if len({before_tree, after_tree, tree_digest(destination)}) != 1:
+        raise RuntimeError("Frozen and restored local metadata tree differs")
+    require_frozen_governance_graph(destination, scratch=package)
+    try:
+        backend._validate_marker_target(palace, target_config)
+    except BackendMismatchError:
+        pass
+    else:
+        raise RuntimeError("A different target incorrectly accepted the pre-restore marker")
+    if target_collection in {row["name"] for row in qdrant.call("GET", "/collections")["collections"]}:
+        raise RuntimeError("The isolated restore target already exists")
+    qdrant.recover(target_collection, snapshot)
+    if qdrant.fingerprint(target_collection) != before or qdrant.fingerprint(original_collection) != before:
+        raise RuntimeError("Restored Qdrant IDs, payloads or vectors differ")
+    if qdrant.call("GET", "/aliases")["aliases"]:
+        raise RuntimeError("Isolated restore unexpectedly published a collection alias")
+    backend._write_marker(palace, target_config)
+    backend._validate_marker_target(palace, target_config)
+
+print(json.dumps({"restored": True, "points": before["count"], "alias_published": False}))
+"""
+
 
 def docker(*args, input_text=None, check=True, timeout=40):
     result = subprocess.run(
@@ -187,7 +282,7 @@ class Runtime:
             raise RuntimeError("The native server failed to seed the isolated archive fixture")
         self.archive = self.tool("mempalace_get_drawer", drawer_id=fixture["drawer_id"])
 
-    def start(self, baseline=False):
+    def start(self, baseline=False, *, volume=None, namespace=None):
         env = {
             "HOME": "/data",
             "HF_HOME": "/opt/mempalace-hf",
@@ -195,7 +290,7 @@ class Runtime:
             "HF_HUB_DISABLE_TELEMETRY": "1",
             "MEMPALACE_BACKEND": "qdrant",
             "MEMPALACE_QDRANT_URL": "http://qdrant:6333",
-            "MEMPALACE_QDRANT_NAMESPACE": self.name,
+            "MEMPALACE_QDRANT_NAMESPACE": namespace or self.name,
             "MEMPALACE_DATA_DIR": "/data/palace",
             "MEMPALACE_EMBEDDING_DEVICE": "cpu",
             "MEMPALACE_EMBEDDING_MODEL": "embeddinggemma",
@@ -206,7 +301,7 @@ class Runtime:
             "run", "--pull=never", "-d", "--name", self.name, "--network", self.name,
             "--user", "1000:1000", "--read-only", "--cap-drop", "ALL",
             "--security-opt", "no-new-privileges", "--tmpfs", "/tmp:rw",
-            "--mount", f"type=volume,source={self.name},target=/data",
+            "--mount", f"type=volume,source={volume or self.name},target=/data",
         ]
         if baseline:
             command = ["mempalace-mcp"]
@@ -244,6 +339,32 @@ class Runtime:
         )
         return json.loads(output)
 
+    def restore_pair(self):
+        target = self.name + "-restored"
+        docker("stop", self.name)
+        if docker("inspect", "-f", "{{.State.Running}}", self.name) != "false":
+            raise RuntimeError("The isolated writer was not fenced")
+        docker("volume", "create", target)
+        self.cleanup.callback(docker, "volume", "rm", target)
+        result = docker(
+            "run", "--pull=never", "--rm", "--network", self.name, "--user", "0:0",
+            "--mount", f"type=volume,source={self.name},target=/frozen,readonly",
+            "--mount", f"type=volume,source={target},target=/data",
+            "--mount", f"type=bind,source={ROOT / 'scripts'},target=/source,readonly",
+            "--entrypoint", "python3", self.image, "-B", "-c", PAIRED_RESTORE, self.name, target,
+            timeout=65,
+        )
+        docker(
+            "run", "--pull=never", "--rm", "--network", "none", "--user", "0:0",
+            "--mount", f"type=volume,source={target},target=/data",
+            "--entrypoint", "chown", self.image, "-R", "1000:1000", "/data",
+        )
+        docker("rm", self.name)
+        self.start(volume=target, namespace=target)
+        self.cleanup.callback(docker, "rm", "-f", self.name, check=False)
+        self.wait_ready()
+        return json.loads(result)
+
     def arm_fault(self, stage):
         docker("exec", "-i", self.name, "python3", "-B", "-c",
                "from pathlib import Path; import sys; "
@@ -275,6 +396,45 @@ class Runtime:
 
 
 class TransportTests(unittest.TestCase):
+
+    def test_paired_restore_keeps_both_directions_and_archive_identical(self):
+        created = FIXTURE.tool(
+            "mempalace_add_drawer", wing="devops", room="operations",
+            content="Paired package recovery preserves the links and vectors of this unique validation drawer.",
+        )
+        self.assertTrue(created.get("success"), created)
+        source_id = created["drawer_id"]
+        target_id = FIXTURE.archive["drawer_id"]
+        old = FIXTURE.tool("mempalace_get_drawer", drawer_id=source_id)
+        result = FIXTURE.tool(
+            "solidstats_change_drawer_link", source_drawer_id=source_id,
+            expected_revision=old["revision"], target_drawer_id=target_id,
+            relation_type="supports", action="add",
+            explanation="Evidence is mirrored by solid-stats/infrastructure@current:docs/runtime.md.",
+        )
+        self.assertTrue(result.get("success"), result)
+
+        def observe():
+            return (
+                FIXTURE.tool("mempalace_get_drawer", drawer_id=source_id),
+                FIXTURE.tool("mempalace_get_drawer", drawer_id=target_id),
+                FIXTURE.tool("solidstats_get_drawer_links", drawer_id=source_id),
+                FIXTURE.tool("solidstats_get_drawer_links", drawer_id=target_id),
+            )
+
+        before = observe()
+        self.assertEqual(len(before[2]["outgoing"]), 1)
+        self.assertIn(before[2]["outgoing"][0], before[3]["incoming"])
+        evidence = FIXTURE.restore_pair()
+        self.assertTrue(evidence["restored"])
+        self.assertFalse(evidence["alias_published"])
+        self.assertGreaterEqual(evidence["points"], 2)
+        self.assertEqual(observe(), before)
+        FIXTURE.docker_restart()
+        self.assertEqual(observe(), before)
+        route = "/internal/backup-writer-check"
+        self.assertEqual(FIXTURE.http(route, FIXTURE.backup_token, "")[0], 200)
+
     def test_scoped_registry(self):
         initialized = FIXTURE.rpc("initialize", {"protocolVersion": "2025-03-26"})
         self.assertEqual(initialized["result"]["serverInfo"]["version"], "3.11.0")
