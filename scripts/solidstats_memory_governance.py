@@ -45,6 +45,11 @@ PROTECTED_HEADER = re.compile(
     r"scope and duration|supersedes)\s*:[^\n]*"
 )
 PROVENANCE_BLOCK = re.compile(r"(?im)^sources?\s*:.*(?:\n[ \t-]+[^\n]+)*")
+REVISION_HEADER = re.compile(
+    r"[ \t]*(?:revisions[ \t]*:|#{1,6}[ \t]+revisions[ \t]*(?::|#*[ \t]*$))",
+    re.IGNORECASE,
+)
+REVISION_ENTRY = re.compile(r"[ \t]*(?:[-+*]|\d+[.)])[ \t]+\S")
 RELATED_HEADER = re.compile(r"(?im)^(?:#{1,6}\s+)?related drawers:?\s*$")
 GET_LINKS = "solidstats_get_drawer_links"
 CHANGE_LINK = "solidstats_change_drawer_link"
@@ -105,6 +110,25 @@ def tool_result(handler):
                 "error": "The storage outcome could not be verified",
             }
     return guarded
+
+
+def revision_history(content):
+    """Read the unique structured history, including its existing entry text."""
+    lines = content.splitlines()
+    headers = [index for index, line in enumerate(lines) if REVISION_HEADER.match(line)]
+    if not headers:
+        return []
+    if len(headers) != 1:
+        raise Refusal("protected_field", "The drawer contains ambiguous correction history")
+    start = end = headers[0]
+    for index in range(start + 1, len(lines)):
+        line = lines[index]
+        if not line.strip():
+            continue
+        if not (line.startswith((" ", "\t")) or REVISION_ENTRY.match(line)):
+            break
+        end = index
+    return lines[start:end + 1]
 
 
 def metadata_without_generation(metadata):
@@ -404,6 +428,16 @@ class Governance:
             for before, after in zip(old_sources, new_sources)
         ):
             raise Refusal("protected_field", "The edit removes or changes existing provenance")
+        old_history = revision_history(old)
+        new_history = revision_history(new)
+        if old_history and (
+            new_history[:len(old_history)] != old_history
+            and not (
+                len(old_history) == 1 and new_history
+                and new_history[0].startswith(old_history[0] + "; ")
+            )
+        ):
+            raise Refusal("protected_field", "Existing correction history is append-only")
 
     def prepare_record(self, old, content, generation, metadata=None):
         ids = old["ids"]

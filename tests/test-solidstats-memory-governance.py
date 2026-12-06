@@ -491,6 +491,55 @@ class TransportTests(unittest.TestCase):
         )
         self.assertEqual(stale["code"], "revision_conflict")
 
+    def test_current_revision_preserves_existing_correction_history(self):
+        content = (
+            "Task: Keep the same decision\n"
+            "Sources:\n"
+            "- solid-stats/infrastructure@abc:path\n"
+            "Revisions:\n"
+            "- corrected typo at r1\n"
+            "Decision: remain isolated"
+        )
+        created = FIXTURE.tool(
+            "mempalace_add_drawer", wing="devops", room="decisions", content=content,
+        )
+        self.assertTrue(created.get("success"), created)
+        drawer_id = created["drawer_id"]
+        old = FIXTURE.tool("mempalace_get_drawer", drawer_id=drawer_id)
+        self.assertEqual(old["content"], content)
+
+        def edit(record, body):
+            return FIXTURE.tool(
+                "solidstats_edit_drawer_content", drawer_id=drawer_id,
+                expected_revision=record["revision"], content=body,
+            )
+
+        invalid_history = {
+            "omission": content.replace("Revisions:\n- corrected typo at r1\n", ""),
+            "replacement": content.replace("corrected typo at r1", "different event at r2"),
+            "truncation": content.replace("corrected typo at r1", "corrected typo"),
+            "duplicate": content.replace("Decision:", "Revisions:\n- another version\nDecision:"),
+        }
+        for scenario, candidate in invalid_history.items():
+            with self.subTest(scenario=scenario):
+                self.assertEqual(edit(old, candidate).get("code"), "protected_field")
+                self.assertEqual(FIXTURE.tool("mempalace_get_drawer", drawer_id=drawer_id), old)
+
+        appended = content.replace("Decision:", "- clarified scope at r2\nDecision:")
+        outcome = edit(old, appended)
+        self.assertTrue(outcome.get("success"), outcome)
+        latest = FIXTURE.tool("mempalace_get_drawer", drawer_id=drawer_id)
+        self.assertEqual(latest["content"], appended)
+        self.assertNotEqual(latest["revision"], old["revision"])
+
+        legitimate = appended.replace("remain isolated", "retain the existing isolation")
+        outcome = edit(latest, legitimate)
+        self.assertTrue(outcome.get("success"), outcome)
+        final = FIXTURE.tool("mempalace_get_drawer", drawer_id=drawer_id)
+        self.assertEqual(final["content"], legitimate)
+        for key in ("drawer_id", "wing", "room", "metadata"):
+            self.assertEqual(final[key], old[key])
+
     def test_immutable_archive_and_legacy_chunk_metadata(self):
         archive = FIXTURE.tool("mempalace_get_drawer", drawer_id=FIXTURE.archive["drawer_id"])
         self.assertEqual({key: value for key, value in archive.items() if key != "revision"},
