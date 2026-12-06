@@ -38,34 +38,42 @@ execute-wave problem capture, or `gsd-mempalace-curator`. Do not create a
 namespace, raw artifact capture, unsupported rooms, KG, diary, and tunnel
 semantics.
 
+## No-memory gate
+
+Before a probe, recall, or any other project memory I/O, apply the explicit
+no-memory gate in `MEMORY.md`. It covers every GSD entry point, including
+delegated work, resume, semantic closure, and recovery.
+
 ## Coordinator-owned recall
 
-The main GSD coordinator runs the thematic recall from `MEMORY.md` at most
-once per top-level GSD task:
+The main GSD coordinator owns the thematic recall from `MEMORY.md` throughout
+the top-level GSD task. Run the initial search:
 
 - before discussion questions for discuss-oriented entry points;
 - before the first specialist for execute, verify, review, ship, quick, fast,
   debug, and any future entry point that has not already recalled;
-- before a directly invoked plan only when the current top-level task has no
-  provenance-bearing recalled context. Inject the filtered results directly
-  into the planner prompt; never create a separate plan-recall artifact.
+- before a directly invoked plan when its needs lack applicable verified
+  context. Inject the filtered results directly into the planner prompt;
+  never create a separate plan-recall artifact.
 
-When discussion already recalled and its verified context is carried into
-planning or execution, do not recall again. A resumed or compacted task keeps
-the same top-level ownership if the provenance-bearing context is still
-available.
+Reuse verified discussion context in planning or execution when it covers the
+current need. Check coverage before each substantive subtask. Fill uncovered
+needs and restore lost decision-critical evidence under `MEMORY.md`. A resumed
+or compacted task keeps the same top-level ownership.
 
-Run the initial thematic search in the first tool batch after repository and
-contract routing is known. Fold relevant, verified facts into the discussion
-and owner-native `CONTEXT.md` when discussion owns that artifact. For other
-entry points, pass a compact memory context block directly to the relevant
-specialist. Include drawer IDs, owning wings, sources, and staleness caveats.
+Run the initial thematic search in the first eligible tool batch after loading
+the project contract and resolving scope. Check links after full drawer recall
+under `MEMORY.md`. Fold relevant, verified facts into the discussion and
+owner-native `CONTEXT.md` when discussion owns that artifact. For other entry
+points, pass a compact memory context block directly to the specialist. Include
+drawer IDs, owning wings, sources, dates, uncertainty, and any material gaps.
 
-Subagents and GSD specialists must not recall or capture independently.
+Subagents and GSD specialists must not independently query or mutate SolidStats
+memory.
 
 ## Semantic closure
 
-Wave completion must not write memory. Raw plans, summaries, problem lists,
+Wave completion does not trigger capture. Raw plans, summaries, problem lists,
 review reports, and verification files remain in `.planning` only.
 
 Before the first final handoff that closes the top-level GSD task, the main
@@ -77,12 +85,15 @@ A long workflow may safely defer capture until top-level closure because its
 verified intermediate state remains in committed GSD artifacts. Do not create
 partial memory merely to survive a wave boundary.
 
-Corrections remain in the curator flow. A GSD ship operation must not dispatch
-the generic MemPalace curator.
+The main coordinator owns scoped correction and link operations under their
+triggers in `MEMORY.md`, including verified pairs discovered during work.
+Escalate corrections outside automatic scope to the project curator. A GSD
+ship operation must not dispatch the generic MemPalace curator.
 
 ## Failure behavior
 
 If `solidstats_memory` is unavailable, follow the one-retry and primary-evidence
-fallback contract in `MEMORY.md`. GSD continues from current primary evidence;
-it must not substitute another store, generic CLI, flat memory, or local outbox
-for SolidStats project memory.
+fallback contract in `MEMORY.md`. Apply its gates for incomplete link lookups
+and ambiguous writes. GSD can continue independently from current primary
+evidence. It must not substitute another store, generic CLI, flat memory, or
+local outbox for SolidStats project memory.

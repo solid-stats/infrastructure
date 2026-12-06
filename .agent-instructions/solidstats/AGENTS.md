@@ -73,6 +73,11 @@ committed; treat commit + push as part of finishing the work, not a separate ask
   `milestone_branch_template`).
 - Every other repo and every non-milestone change: commit on `master`, push directly.
 
+When a push under the standing authorization requires tool approval, cite this
+Git policy in the first approval request and name the destination repository,
+branch, and commits to publish. For a direct push to `master`, verify and state
+why the `server-2` and active GSD milestone exceptions do not apply.
+
 ## Security Minimums
 
 These rules apply to all code, commits, and logs across every SolidStats repo:
@@ -169,8 +174,9 @@ This repository's primary active wing is `devops`.
 Its primary archive wing is `infrastructure-archive` (`none`
 means no repository-bound archive).
 
-The main agent owns the contract-defined recall and closure capture for the
-top-level task. Specialists and subagents receive filtered context and must not
+Apply the managed contract's no-memory gate before any memory call. The main
+agent owns recall, closure capture, and permitted mutations for the top-level
+task. Specialists and subagents receive filtered context and must not
 independently query or mutate SolidStats memory. Do not substitute another store
 for SolidStats project memory. Independently relevant sources follow their own
 contracts.
