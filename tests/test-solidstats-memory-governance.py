@@ -108,11 +108,26 @@ class Runtime:
             "--entrypoint", "sh", self.image, "-ec",
             "mkdir -p /data/palace/.cache/huggingface && chown -R 1000:1000 /data",
         )
-        self.start()
-        cleanup.callback(docker, "rm", "-f", self.name)
+        self.start(baseline=True)
+        cleanup.callback(docker, "rm", "-f", self.name, check=False)
         self.wait_ready()
+        if not self.options.baseline:
+            self.seed_archive()
+            docker("rm", "-f", self.name)
+            self.start()
+            self.wait_ready()
 
-    def start(self):
+    def seed_archive(self):
+        fixture = self.tool(
+            "mempalace_add_drawer", wing="infrastructure-archive", room="historical",
+            content="Synthetic archived deployment history used only for the immutable boundary test.",
+            source_file="infrastructure/fixtures/history.md",
+        )
+        if not fixture.get("success"):
+            raise RuntimeError("The native server failed to seed the isolated archive fixture")
+        self.archive = self.tool("mempalace_get_drawer", drawer_id=fixture["drawer_id"])
+
+    def start(self, baseline=False):
         env = {
             "HOME": "/data",
             "HF_HOME": "/opt/mempalace-hf",
@@ -132,7 +147,7 @@ class Runtime:
             "--security-opt", "no-new-privileges", "--tmpfs", "/tmp:rw",
             "--mount", f"type=volume,source={self.name},target=/data",
         ]
-        if self.options.baseline:
+        if baseline:
             command = ["mempalace-mcp"]
         else:
             env["SOLIDSTATS_GOVERNANCE_SHA256"] = hashlib.sha256(GOVERNOR.read_bytes()).hexdigest()
@@ -239,6 +254,40 @@ class TransportTests(unittest.TestCase):
             expected_revision=old["revision"], content=replacements[0],
         )
         self.assertEqual(stale["code"], "revision_conflict")
+
+    def test_immutable_archive_and_legacy_chunk_metadata(self):
+        archive = FIXTURE.tool("mempalace_get_drawer", drawer_id=FIXTURE.archive["drawer_id"])
+        self.assertEqual({key: value for key, value in archive.items() if key != "revision"},
+                         FIXTURE.archive)
+        edit = FIXTURE.tool(
+            "solidstats_edit_drawer_content", drawer_id=archive["drawer_id"],
+            expected_revision=archive["revision"], content="Unauthorised archive replacement.",
+        )
+        self.assertEqual(edit["code"], "wrong_destination")
+        self.assertEqual(FIXTURE.tool("mempalace_get_drawer", drawer_id=archive["drawer_id"]), archive)
+
+        content = "Classification: manual\nSources: solid-stats/infrastructure@fixture:docs/runbook.md\n"
+        content += "The synthetic helmchart verifies metadata correspondence at the chunk boundary. " * 22
+        created = FIXTURE.tool("mempalace_add_drawer", wing="frontend", room="operations", content=content)
+        self.assertTrue(created["success"], created)
+        old = FIXTURE.tool("mempalace_get_drawer", drawer_id=created["drawer_id"])
+        self.assertGreater(old["chunks"], 1)
+        self.assertEqual(FIXTURE.tool("mempalace_get_drawer", drawer_id=old["chunk_ids"][0])["code"],
+                         "invalid_input")
+        protected_edit = FIXTURE.tool(
+            "solidstats_edit_drawer_content", drawer_id=old["drawer_id"],
+            expected_revision=old["revision"], content=content.replace("manual", "automated"),
+        )
+        self.assertEqual(protected_edit["code"], "protected_field")
+        new_content = content.replace("synthetic helmchart", "synthetic deployment")
+        new = FIXTURE.tool(
+            "solidstats_edit_drawer_content", drawer_id=old["drawer_id"],
+            expected_revision=old["revision"], content=new_content,
+        )
+        self.assertTrue(new["success"], new)
+        self.assertEqual(new["content"], new_content)
+        self.assertEqual(new["chunk_ids"], old["chunk_ids"])
+        self.assertEqual(new["metadata"], old["metadata"])
 
     def test_invalid_destinations_and_duplicate_prevention(self):
         content = "A synthetic duplicate for the isolated concurrency acceptance."

@@ -2,6 +2,8 @@
 """Offline, fail-closed validation for the isolated SolidStats-memory boundary."""
 
 import argparse
+import base64
+import hashlib
 import ipaddress
 import re
 import sys
@@ -13,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MANIFEST_DIR = ROOT / "k8s" / "memory"
 WORKFLOW = ROOT / ".github" / "workflows" / "deploy-memory.yml"
 RUNTIME_BOOTSTRAP = ROOT / "scripts" / "bootstrap-solidstats-memory-palace.py"
+GOVERNANCE = ROOT / "scripts" / "solidstats_memory_governance.py"
 NAMESPACE = "solidstats-memory"
 EXPECTED = {
     "00-namespace.yaml",
@@ -123,6 +126,7 @@ def require_workload_safety(docs: dict[str, str]) -> None:
     require("name: MEMPALACE_BACKEND\n              value: qdrant" in docs["Deployment/mempalace"], "MemPalace backend is not Qdrant")
     require("name: MEMPALACE_QDRANT_NAMESPACE\n              value: SolidStats" in docs["Deployment/mempalace"], "MemPalace namespace is incorrect")
     mempalace = docs["Deployment/mempalace"]
+    require_mempalace_governance(docs, mempalace)
     for required in (
         "name: runtime-bootstrap",
         'command: ["python", "/opt/mempalace-bootstrap/bootstrap.py"]',
@@ -169,6 +173,30 @@ def require_workload_safety(docs: dict[str, str]) -> None:
         '"alias_prestate_restored": True',
     ):
         require(required in operator, f"runtime bootstrap operator misses: {required}")
+
+
+def require_mempalace_governance(docs: dict[str, str], deployment: str) -> None:
+    source = GOVERNANCE.read_bytes()
+    payload = base64.b64encode(source).decode()
+    digest = hashlib.sha256(source).hexdigest()
+    config_map = docs.get("ConfigMap/mempalace-governance", "")
+    require(
+        field(config_map, r"^  solidstats_memory_governance\.py: (.+)$") == payload,
+        "MemPalace governance payload does not match the reviewed source",
+    )
+    require("type: Recreate" in deployment and "replicas: 1" in deployment,
+            "The governed writer must remain single-instance Recreate")
+    writer = deployment.split("      containers:\n", 1)[-1]
+    require("mempalace-governance" not in deployment.split("      containers:\n", 1)[0],
+            "A sidecar or init container can access governed writer packaging")
+    for required in (
+        'command: ["python3", "-B", "/opt/solidstats-governance/solidstats_memory_governance.py"]',
+        'args: ["--palace", "/data/palace", "--backend", "qdrant", "--transport", "http", "--host", "0.0.0.0", "--port", "8765"]',
+        f'name: SOLIDSTATS_GOVERNANCE_SHA256\n              value: "{digest}"',
+        "name: governance\n              mountPath: /opt/solidstats-governance\n              readOnly: true",
+        "name: mempalace-governance\n            defaultMode: 0444",
+    ):
+        require(writer.count(required) == 1, f"Scoped writer binding is missing or ambiguous: {required.splitlines()[0]}")
 
 
 def require_network_contract(docs: dict[str, str], source_has_placeholders: bool) -> None:
